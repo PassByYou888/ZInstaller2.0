@@ -1,11 +1,16 @@
 # Build outputs and generated binaries
 /bin/
 /build/
+/source/build/
 *.exe
 *.dll
 *.rsm
 *.dcu
 *.obj
+*.o
+*.ppu
+*.compiled
+*.a
 *.pdb
 *.map
 *.log

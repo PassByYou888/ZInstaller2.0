@@ -3,7 +3,7 @@
 // Clean build with: pmmake.exe pmmake.pms --build --mode=Release
 
 defaults begin
-  unitpath    = 'source', 'third_party\ZDB2\src', 'third_party\ZDB2\dep';
+  unitpath    = 'source', 'source\lcl', 'third_party\ZDB2\src', 'third_party\ZDB2\dep';
   optimize    = 2;
   debuginfo   = off;
   modes       = Debug, Release;
@@ -37,6 +37,36 @@ project BuildTool begin
   unit      = 'source\BuildTool.VCL.Main.pas', 'source\ZInstaller2.Core.pas', 'source\ZInstaller2.Packager.pas';
   output    = 'bin';
   intdir    = '..\build\zInstaller2BuildTool';
+end
+
+project InstallerLCL begin
+  kind      = lcl;
+  apptype   = gui;
+  source    = 'source\lcl\zInstaller2LCL.lpr';
+  unit      = 'source\lcl\Installer.LCL.Main.pas', 'source\lcl\ZInstaller2.LCL.Theme.pas',
+              'source\lcl\ZInstaller2.LCL.Widgets.pas', 'source\ZInstaller2.Core.pas';
+  output    = 'bin';
+  intdir    = '..\build\zInstaller2LCL';
+end
+
+project BuildToolLCL begin
+  kind      = lcl;
+  apptype   = gui;
+  source    = 'source\lcl\zInstaller2LCLBuildTool.lpr';
+  unit      = 'source\lcl\BuildTool.LCL.Main.pas', 'source\lcl\ZInstaller2.LCL.Theme.pas',
+              'source\lcl\ZInstaller2.LCL.Widgets.pas', 'source\ZInstaller2.Core.pas',
+              'source\ZInstaller2.Packager.pas';
+  output    = 'bin';
+  intdir    = '..\build\zInstaller2LCLBuildTool';
+end
+
+project FpcSelfTest begin
+  kind    = console;
+  apptype = console;
+  source  = 'tests\zInstaller2FpcSelfTest.lpr';
+  unit    = 'source\ZInstaller2.Core.pas', 'source\ZInstaller2.Packager.pas';
+  output  = 'bin';
+  intdir  = '..\build\zInstaller2FpcSelfTest';
 end
 
 project SelfTest begin
