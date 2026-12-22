@@ -9,6 +9,8 @@
 - ZAI工具链使用**ZInstaller2.0**打包制作，实现了高效展开单个10G体量的大数据文件
 - **ZInstaller2.0** 支持高效率数据加密
 
+---
+
 ## 简单使用入门
 
 - 编译**ZInstaller2.0**需要ZDB2.0支持，[https://github.com/PassByYou888/ZDB2.0](https://github.com/PassByYou888/ZDB2.0) **使用前最好先更新一下**
@@ -24,12 +26,21 @@ by.qq600585
 
 ---
 
+## 项目依赖关系
+
+- 构建与运行所需的工具链、第三方组件与模型等依赖见上文对应章节。
+- 相关仓库与项目：[zInstaller](https://github.com/PassByYou888/zInstaller)、[ZDB2.0](https://github.com/PassByYou888/ZDB2.0)。
+
+---
+
 ## 技术体系构成
 
 按项目源码文件归类：
 
 - 工具链与发布工具体系（S20）
 - 对象数据与存储体系（S02）
+
+---
 
 ## 代码量统计
 
@@ -52,3 +63,9 @@ by.qq600585
 - DeepSeek（deepseek-v4-pro 白天价）：约 ¥2.44（$0.34）
 - Claude（Claude Sonnet 5.5/5.6）：约 ¥5.24（$0.74）
 - GPT（GPT-6.2 Sol）：约 ¥5.24（$0.74）
+
+---
+
+## 关于作者
+
+**老张（QQ: 600585）** — 独立开发者（PassByYou888），长期维护 Z 系开源项目。项目与反馈：<https://github.com/PassByYou888>。
