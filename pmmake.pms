@@ -1,0 +1,49 @@
+// ZInstaller2.0 project map.
+// Regenerate with: pmmake.exe pmmake.pms
+// Clean build with: pmmake.exe pmmake.pms --build --mode=Release
+
+defaults begin
+  unitpath    = 'source', 'third_party\ZDB2\src', 'third_party\ZDB2\dep';
+  optimize    = 2;
+  debuginfo   = off;
+  modes       = Debug, Release;
+  defaultmode = Release;
+  emitpaths   = on;
+  platforms   = win64;
+end
+
+project InstallerFMX begin
+  kind      = fmx;
+  apptype   = gui;
+  source    = 'source\zInstaller2FMX.dpr';
+  unit      = 'source\Installer.FMX.Main.pas', 'source\ZInstaller2.Core.pas';
+  output    = 'bin';
+  intdir    = '..\build\zInstaller2FMX';
+end
+
+project InstallerVCL begin
+  kind      = vcl;
+  apptype   = gui;
+  source    = 'source\zInstaller2VCL.dpr';
+  unit      = 'source\Installer.VCL.Main.pas', 'source\ZInstaller2.Core.pas';
+  output    = 'bin';
+  intdir    = '..\build\zInstaller2VCL';
+end
+
+project BuildTool begin
+  kind      = vcl;
+  apptype   = gui;
+  source    = 'source\zInstaller2BuildTool.dpr';
+  unit      = 'source\BuildTool.VCL.Main.pas', 'source\ZInstaller2.Core.pas', 'source\ZInstaller2.Packager.pas';
+  output    = 'bin';
+  intdir    = '..\build\zInstaller2BuildTool';
+end
+
+project SelfTest begin
+  kind    = console;
+  apptype = console;
+  source  = 'tests\zInstaller2SelfTest.dpr';
+  unit    = 'source\ZInstaller2.Core.pas', 'source\ZInstaller2.Packager.pas';
+  output  = 'bin';
+  intdir  = '..\build\zInstaller2SelfTest';
+end
