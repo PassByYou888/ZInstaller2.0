@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+    <ProjectOptions>
+        <Version Value="12"/>
+        <PathDelim Value="\"/>
+        <General>
+            <SessionStorage Value="InProjectDir"/>
+            <Title Value="FpcSelfTest"/>
+            <Scaled Value="True"/>
+            <ResourceType Value="res"/>
+            <Icon Value="0"/>
+        </General>
+        <BuildModes Count="2">
+            <Item1 Name="Release" Default="True">
+                <CompilerOptions>
+                    <Version Value="11"/>
+                    <PathDelim Value="\"/>
+                    <Target>
+                        <Filename Value="..\bin\zInstaller2FpcSelfTest"/>
+                    </Target>
+                    <SearchPaths>
+                        <IncludeFiles Value="$(ProjOutDir)"/>
+                        <OtherUnitFiles Value="..\source;..\source\lcl;..\third_party\ZDB2\src;..\third_party\ZDB2\dep"/>
+                        <UnitOutputDirectory Value="..\build\zInstaller2FpcSelfTest"/>
+                    </SearchPaths>
+                    <CodeGeneration>
+                        <Optimizations>
+                            <OptimizationLevel Value="3"/>
+                        </Optimizations>
+                    </CodeGeneration>
+                    <Linking>
+                        <Debugging>
+                            <GenerateDebugInfo Value="False"/>
+                            <StripSymbols Value="True"/>
+                        </Debugging>
+                        <Options>
+                            <Win32>
+                                <GraphicApplication Value="False"/>
+                            </Win32>
+                        </Options>
+                    </Linking>
+                </CompilerOptions>
+            </Item1>
+            <Item2 Name="Debug">
+                <CompilerOptions>
+                    <Version Value="11"/>
+                    <PathDelim Value="\"/>
+                    <Target>
+                        <Filename Value="..\bin\zInstaller2FpcSelfTest"/>
+                    </Target>
+                    <SearchPaths>
+                        <IncludeFiles Value="$(ProjOutDir)"/>
+                        <OtherUnitFiles Value="..\source;..\source\lcl;..\third_party\ZDB2\src;..\third_party\ZDB2\dep"/>
+                        <UnitOutputDirectory Value="..\build\zInstaller2FpcSelfTest"/>
+                    </SearchPaths>
+                    <CodeGeneration>
+                        <Optimizations>
+                            <OptimizationLevel Value="0"/>
+                        </Optimizations>
+                    </CodeGeneration>
+                    <Linking>
+                        <Debugging>
+                            <GenerateDebugInfo Value="True"/>
+                            <StripSymbols Value="False"/>
+                        </Debugging>
+                        <Options>
+                            <Win32>
+                                <GraphicApplication Value="False"/>
+                            </Win32>
+                        </Options>
+                    </Linking>
+                </CompilerOptions>
+            </Item2>
+        </BuildModes>
+        <RunParams>
+            <FormatVersion Value="2"/>
+        </RunParams>
+        <Units>
+            <Unit>
+                <Filename Value="zInstaller2FpcSelfTest.lpr"/>
+                <IsPartOfProject Value="True"/>
+            </Unit>
+            <Unit>
+                <Filename Value="..\source\ZInstaller2.Core.pas"/>
+                <IsPartOfProject Value="True"/>
+            </Unit>
+            <Unit>
+                <Filename Value="..\source\ZInstaller2.Packager.pas"/>
+                <IsPartOfProject Value="True"/>
+            </Unit>
+        </Units>
+    </ProjectOptions>
+    <CompilerOptions>
+        <Version Value="11"/>
+        <PathDelim Value="\"/>
+        <Target>
+            <Filename Value="..\bin\zInstaller2FpcSelfTest"/>
+        </Target>
+        <SearchPaths>
+            <IncludeFiles Value="$(ProjOutDir)"/>
+            <OtherUnitFiles Value="..\source;..\source\lcl;..\third_party\ZDB2\src;..\third_party\ZDB2\dep"/>
+            <UnitOutputDirectory Value="..\build\zInstaller2FpcSelfTest"/>
+        </SearchPaths>
+        <CodeGeneration>
+            <Optimizations>
+                <OptimizationLevel Value="3"/>
+            </Optimizations>
+        </CodeGeneration>
+        <Linking>
+            <Debugging>
+                <GenerateDebugInfo Value="False"/>
+                <StripSymbols Value="True"/>
+            </Debugging>
+            <Options>
+                <Win32>
+                    <GraphicApplication Value="False"/>
+                </Win32>
+            </Options>
+        </Linking>
+    </CompilerOptions>
+    <Debugging>
+        <Exceptions>
+            <Item>
+                <Name Value="EAbort"/>
+            </Item>
+            <Item>
+                <Name Value="EFOpenError"/>
+            </Item>
+        </Exceptions>
+    </Debugging>
+</CONFIG>
