@@ -1,0 +1,27 @@
+# Build outputs and generated binaries
+/bin/
+/build/
+*.exe
+*.dll
+*.rsm
+*.dcu
+*.obj
+*.pdb
+*.map
+*.log
+
+# Delphi / RAD Studio local state
+*.dproj.local
+*.groupproj.local
+*.identcache
+*.local
+__history/
+__recovery/
+*.~*
+*.tmp
+
+# Editor and OS noise
+.vs/
+.vscode/
+Thumbs.db
+Desktop.ini
