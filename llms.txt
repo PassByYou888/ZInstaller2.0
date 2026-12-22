@@ -2,24 +2,26 @@
 
 ## Summary
 
-ZInstaller2.0 is a modern Object Pascal installer toolkit built on the ZDB2.0 block-storage engine. It packages a directory into one ZDB2 `.OX2`/`.POX2` file per top-level subdirectory, emits `zInstall2.conf`, and installs with a Delphi FMX installer or a Delphi VCL installer.
+ZInstaller2.0 is a modern Object Pascal installer toolkit built on the ZDB2.0 block-storage engine. It packages a directory into one ZDB2 `.OX2`/`.POX2` file per top-level subdirectory, emits `zInstall2.conf`, and installs with Delphi FMX, Delphi VCL, or Lazarus + FPC native LCL installers. The LCL installer and LCL Builder share a custom-painted theme engine with four styles: `midnight`, `aurora`, `ember`, and `cyber`.
 
 ## Key facts
 
 - License: GPL-3.0-or-later (includes an unmodified vendored ZDB2.0 closure under `third_party/ZDB2/`).
-- Verified toolchain: Windows x64, Delphi 37 Win64 Release, Pascal Make (`pmmake.exe`).
-- Build outputs: `bin/zInstaller2FMX.exe`, `bin/zInstaller2VCL.exe`, `bin/zInstaller2BuildTool.exe`, `bin/zInstaller2SelfTest.exe`.
-- Self-test: 24/24 PASS. Build: 4/4 projects, 0 warnings. UI smoke: 3/3 exit 0.
-- UI scope: VCL/FMX are Delphi-only; FPC is not supported for the GUI.
+- Verified toolchain: Windows x64, Delphi 37 Win64 Release, Lazarus 4.x + FPC 3.2.2 (x86_64-win64), Pascal Make (`pmmake.exe`).
+- Build outputs: `bin/zInstaller2FMX.exe`, `bin/zInstaller2VCL.exe`, `bin/zInstaller2BuildTool.exe`, `bin/zInstaller2LCL.exe`, `bin/zInstaller2LCLBuildTool.exe`, `bin/zInstaller2SelfTest.exe`, `bin/zInstaller2FpcSelfTest.exe`.
+- Self-test: Delphi 24/24 PASS, FPC 26/26 PASS. Build: 7/7 projects (4 dproj + 3 lpi), 0 warnings. UI smoke: 5/5 exit 0.
+- UI scope: FMX and VCL are Delphi-only; the LCL installer and LCL Builder are built with Lazarus + FPC 3.2.2 and support four switchable themes.
 
 ## Capabilities
 
 - Split a software tree by top-level directory and pack each part into `.OX2` (plain) or `.POX2` (AES-level encrypted).
 - Generate `zInstall2.conf` with `Main___` metadata (`Software`, `Folder`, `PackageCount`) plus per-package `Directory`, `md5`, and optional `password`.
 - Verify all packages before installation, including MD5 checks and encrypted-package `CheckFile` pre-check.
-- Install through FMX or VCL GUI, or silently with `--silent --config <conf> --dest <dir> [--log <file>]`.
+- Install through FMX, VCL, or LCL GUI, or silently with `--silent --config <conf> --dest <dir> [--log <file>]` on all installers.
+- Choose an LCL style with `--style=midnight|aurora|ember|cyber` or from the in-app theme buttons; `--ui-smoke`, `--auto-install`, and `--auto-build` support UI automation.
 - Write `install.log` and a self-deleting UTF-8 `uninstall.bat`.
-- Build packages from the GUI Builder or `--build --source <dir> [--output <dir>] [--software <name>] [--folder <dir>] [--encrypt --password <pwd>] [--log <file>]`.
+- Build packages from the VCL Builder, LCL Builder, or `--build --source <dir> [--output <dir>] [--software <name>] [--folder <dir>] [--encrypt --password <pwd>] [--log <file>] [--copy-installers]`.
+- Core and packager compile with both Delphi 37 and FPC 3.2.2 using classic `of object` callbacks and byte-wise string sorting/lookup.
 
 ## Quick start
 
@@ -27,44 +29,65 @@ ZInstaller2.0 is a modern Object Pascal installer toolkit built on the ZDB2.0 bl
 pmmake pmmake.pms --dry-run
 pmmake pmmake.pms --build --mode=Release
 bin\zInstaller2SelfTest.exe
+bin\zInstaller2FpcSelfTest.exe
 bin\zInstaller2BuildTool.exe --build --source <source-dir> --output <dist-dir> --software "<name>" --folder "<default-install-dir>"
+bin\zInstaller2LCLBuildTool.exe --build --source <source-dir> --output <dist-dir> --software "<name>" --folder "<default-install-dir>" --copy-installers
 bin\zInstaller2FMX.exe --silent --config <z-install2-conf> --dest <install-dir> --log <install.log>
+bin\zInstaller2LCL.exe --silent --config <z-install2-conf> --dest <install-dir> --log <install.log>
+bin\zInstaller2LCL.exe --config <z-install2-conf> --dest <install-dir> --style=aurora
 ```
 
 ## API and unit map
 
-- `source/ZInstaller2.Core.pas` — config model, environment expansion, path resolution, MD5, package pre-check, install engine, log/uninstall script writer, silent CLI.
-- `source/ZInstaller2.Packager.pas` — directory scan, per-top-level packaging, `_root` package, ZDB2 encoder call, config writer.
+- `source/ZInstaller2.Core.pas` — config model, environment expansion, path resolution, MD5, package pre-check, install engine, log/uninstall script writer, silent CLI; Delphi/FPC compatible.
+- `source/ZInstaller2.Packager.pas` — directory scan, per-top-level packaging, `_root` package, ZDB2 encoder call, config writer; Delphi/FPC compatible.
 - `source/Installer.FMX.Main.pas` — FMX installer form.
 - `source/Installer.VCL.Main.pas` — VCL installer form.
 - `source/BuildTool.VCL.Main.pas` — VCL Builder form and `--build` CLI.
-- `tests/zInstaller2SelfTest.dpr` — 24-check test harness.
+- `source/lcl/ZInstaller2.LCL.Theme.pas` — LCL theme model, four palettes/fonts/radii/motifs, gradient and rounded-panel helpers.
+- `source/lcl/ZInstaller2.LCL.Widgets.pas` — custom-painted LCL panel, button, progress bar, badge, gradient header, step list, checkbox.
+- `source/lcl/Installer.LCL.Main.pas` — LCL installer form, background install thread, theme switching, silent/smoke/auto-install options.
+- `source/lcl/BuildTool.LCL.Main.pas` — LCL Builder form, background packaging thread, CLI `--build`, and four-theme switch.
+- `source/lcl/zInstaller2LCL.lpr`, `source/lcl/zInstaller2LCLBuildTool.lpr` — LCL program entries with UTF-8 code pages.
+- `tests/zInstaller2SelfTest.dpr` — 24-check Delphi test harness.
+- `tests/zInstaller2FpcSelfTest.lpr` — 26-check FPC test harness (plain/encrypted packaging, Chinese file names, wrong password, bad MD5, uninstall).
 
 ## Repository index
 
-- `source/` — original Pascal units and program files
-- `tests/` — self-test program
+- `source/` — original Pascal units and program files, plus `source/lcl/` for Lazarus + FPC LCL sources
+- `tests/` — Delphi and FPC self-test programs
 - `third_party/ZDB2/` — upstream ZDB2.0 source, dependency closure, and license files (unmodified)
-- `docs/screenshots/` — three real UI screenshots (JPG, quality 50)
+- `docs/screenshots/` — eleven real UI screenshots (JPG, quality 50): Delphi Builder/FMX/VCL, four LCL installer themes, four LCL Builder themes
 - `LICENSES/` — Apache-2.0, LGPL-3.0, MIT full texts
 - `LICENSE`, `THIRD_PARTY_NOTICES.md`, `README.md`, `README_en.md`, `pmmake.pms`
 
 ## Screenshots
 
-- `docs/screenshots/zInstaller2_BuildTool.jpg` — ZInstaller2 Builder
+- `docs/screenshots/zInstaller2_BuildTool.jpg` — ZInstaller2 VCL Builder
 - `docs/screenshots/zInstaller2_FMX_Installer.jpg` — FMX installer
 - `docs/screenshots/zInstaller2_VCL_Installer.jpg` — VCL installer
+- `docs/screenshots/zInstaller2_LCL_Installer_midnight.jpg` — LCL installer, midnight
+- `docs/screenshots/zInstaller2_LCL_Installer_aurora.jpg` — LCL installer, aurora
+- `docs/screenshots/zInstaller2_LCL_Installer_ember.jpg` — LCL installer, ember
+- `docs/screenshots/zInstaller2_LCL_Installer_cyber.jpg` — LCL installer, cyber
+- `docs/screenshots/zInstaller2_LCL_Builder_midnight.jpg` — LCL Builder, midnight
+- `docs/screenshots/zInstaller2_LCL_Builder_aurora.jpg` — LCL Builder, aurora
+- `docs/screenshots/zInstaller2_LCL_Builder_ember.jpg` — LCL Builder, ember
+- `docs/screenshots/zInstaller2_LCL_Builder_cyber.jpg` — LCL Builder, cyber
 
 ## Verification
 
-- `pmmake pmmake.pms --build --mode=Release`: 4 projects, 4 dproj, 0 failed, 0 warnings; 4 builds, 0 build failed.
-- `zInstaller2SelfTest.exe`: passed=24 failed=0 on Windows x64 Delphi 37.
-- `--ui-smoke`: FMX installer, VCL installer, Builder all exit 0.
-- Not verified: non-Windows platforms, FPC GUI builds, long-running stress tests, registry uninstall integration.
+- `pmmake pmmake.pms --build --mode=Release`: 7 projects, 4 dproj, 3 lpi, 0 failed, 0 warnings; 7 builds, 0 build failed.
+- Delphi `zInstaller2SelfTest.exe`: passed=24 failed=0 on Windows x64 Delphi 37.
+- FPC `zInstaller2FpcSelfTest.exe`: passed=26 failed=0 on Windows x64 FPC 3.2.2.
+- LCL end-to-end: LCL Builder silent encrypted packaging exited 0 and copied LCL/FMX/VCL installers; LCL installer silent install exited 0 with three matching MD5 values; GUI `--auto-build` and `--auto-install` completed normally.
+- `--ui-smoke`: FMX installer, VCL installer, VCL Builder, LCL installer, and LCL Builder all exit 0.
+- Not verified: non-Windows platforms, FPC builds of FMX/VCL UI, long-running stress tests, registry uninstall integration.
 
 ## Limits
 
-- Only Windows x64 and Delphi 37 are verified.
+- Only Windows x64 with Delphi 37 and Lazarus / FPC 3.2.2 is verified.
+- FMX and VCL UI remain Delphi-only; use the LCL installer and LCL Builder for FPC-compiled UI.
 - Encrypted package passwords are written into `zInstall2.conf`; protect distribution packages and config together.
 - No registry writes, shortcuts, or service installation are performed by the installer.
 - Not legal advice; review GPL-3.0-or-later and third-party notices before redistribution.
@@ -76,4 +99,4 @@ bin\zInstaller2FMX.exe --silent --config <z-install2-conf> --dest <install-dir> 
 
 ## Keywords
 
-delphi, fmx, vcl, installer, packager, zdb2, zdb2-package, object-pascal, windows-x64, gpl-3.0-or-later, silent-install, uninstaller, aes-encryption
+delphi, fpc, lazarus, lcl, fmx, vcl, installer, packager, zdb2, zdb2-package, object-pascal, windows-x64, gpl-3.0-or-later, silent-install, uninstaller, aes-encryption, ui-themes
