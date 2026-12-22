@@ -1,21 +1,25 @@
-﻿{{
+﻿{
   ZInstaller2.0 - modern ZDB2-based installer toolkit.
   Copyright (C) 2026 PassByYou888 (lao zhang)
   Licensed under the GNU General Public License v3.0 or later.
   See LICENSE and THIRD_PARTY_NOTICES.md in the repository root.
 }
 
+{$IFDEF FPC}
+  {$MODE DELPHI}{$H+}
+{$ENDIF}
+
 unit ZInstaller2.Core;
 
 interface
 
 uses
-  System.SysUtils, System.Classes;
+  SysUtils, Classes;
 
 type
-  TZInstallerLogEvent = reference to procedure(const Text: string);
-  TZInstallerProgressEvent = reference to procedure(const State: string; Percent: Integer; Total, Current: Int64);
-  TZInstallerStageEvent = reference to procedure(const DestDirectory: string);
+  TZInstallerLogEvent = procedure(const Text: string) of object;
+  TZInstallerProgressEvent = procedure(const State: string; Percent: Integer; Total, Current: Int64) of object;
+  TZInstallerStageEvent = procedure(const DestDirectory: string) of object;
 
   TZInstallerPackage = record
     Section: string;
@@ -95,6 +99,75 @@ uses
 const
   CONF_MAIN_SECTION = 'Main___';
   CONF_FILE_NAME = 'zInstall2.conf';
+
+procedure MergeSortStrings(var A, Tmp: array of string; L, R: Integer);
+var
+  M, I, J, K: Integer;
+begin
+  if L >= R then
+    Exit;
+  M := (L + R) div 2;
+  MergeSortStrings(A, Tmp, L, M);
+  MergeSortStrings(A, Tmp, M + 1, R);
+  I := L;
+  J := M + 1;
+  K := L;
+  while (I <= M) and (J <= R) do
+  begin
+    if A[I] <= A[J] then
+    begin
+      Tmp[K] := A[I];
+      Inc(I);
+    end
+    else
+    begin
+      Tmp[K] := A[J];
+      Inc(J);
+    end;
+    Inc(K);
+  end;
+  while I <= M do
+  begin
+    Tmp[K] := A[I];
+    Inc(I);
+    Inc(K);
+  end;
+  while J <= R do
+  begin
+    Tmp[K] := A[J];
+    Inc(J);
+    Inc(K);
+  end;
+  for I := L to R do
+    A[I] := Tmp[I];
+end;
+
+function StringListContainsExact(List: TStringList; const Value: string): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 0 to List.Count - 1 do
+    if List[I] = Value then
+      Exit(True);
+end;
+
+procedure SortStringListSimple(List: TStringList);
+var
+  A, Tmp: array of string;
+  I, N: Integer;
+begin
+  N := List.Count;
+  if N <= 1 then
+    Exit;
+  SetLength(A, N);
+  SetLength(Tmp, N);
+  for I := 0 to N - 1 do
+    A[I] := List[I];
+  MergeSortStrings(A, Tmp, 0, N - 1);
+  for I := 0 to N - 1 do
+    List[I] := A[I];
+end;
 
 function TZInstallerPlan.PackageCount: Integer;
 begin
@@ -668,7 +741,7 @@ begin
             Exit;
         end;
 
-        InstalledFiles.Sort;
+        SortStringListSimple(InstalledFiles);
 
         if FWriteUninstall then
         begin
@@ -681,10 +754,10 @@ begin
           for I := 0 to InstalledFiles.Count - 1 do
           begin
             Line := ExtractFileDir(InstalledFiles[I]);
-            if (Line <> '') and (DirList.IndexOf(Line) < 0) then
+            if (Line <> '') and (not StringListContainsExact(DirList, Line)) then
               DirList.Add(Line);
           end;
-          DirList.Sort;
+          SortStringListSimple(DirList);
           for I := DirList.Count - 1 downto 0 do
             BatchLines.Add(Format('rd /q "%s" >nul 2>nul', [DirList[I]]));
           BatchLines.Add(Format('del /f /q "%s" >nul 2>nul', [Res.LogPath]));

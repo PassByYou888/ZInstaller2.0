@@ -15,7 +15,14 @@ uses
   Z.Core, Z.PascalStrings, Z.TextDataEngine, Z.Cipher, Z.ListEngine,
   ZInstaller2.Core, ZInstaller2.Packager;
 
+type
+  TSelfTestLogger = class
+  public
+    procedure Log(const Text: string);
+  end;
+
 var
+  Logger: TSelfTestLogger;
   Passed: Integer = 0;
   Failed: Integer = 0;
 
@@ -31,6 +38,11 @@ begin
     Inc(Failed);
     Writeln('FAIL: ' + Name);
   end;
+end;
+
+procedure TSelfTestLogger.Log(const Text: string);
+begin
+  Writeln('  ' + Text);
 end;
 
 function RunProcessAndWait(const FileName, Params: string; out ExitCode: DWORD): Boolean;
@@ -183,6 +195,7 @@ var
   Code: DWORD;
   Files: TArray<string>;
 begin
+  Logger := TSelfTestLogger.Create;
   BaseDir := TPath.Combine(GetEnvironmentVariable('TEMP'), 'ZInstaller2SelfTest');
   if TDirectory.Exists(BaseDir) then
     TDirectory.Delete(BaseDir, True);
@@ -209,7 +222,7 @@ begin
   // build and install tests follow
   with TZInstallerPackager.Create do
   try
-    OnLog := procedure(const Text: string) begin Writeln('  [build] ' + Text); end;
+    OnLog := Logger.Log;
     Check(Build(Opt, Sum), 'plain build succeeds');
     Check(Sum.PackageCount = 3, 'plain package count = 3');
     Check(FileExists(TPath.Combine(OutPlain, 'zInstall2.conf')), 'plain config exists');
@@ -220,7 +233,7 @@ begin
   // 2) Plain install
   Engine := TZInstallerEngine.Create;
   try
-    Engine.OnLog := procedure(const Text: string) begin Writeln('  [install] ' + Text); end;
+    Engine.OnLog := Logger.Log;
     Check(Engine.Install(TPath.Combine(OutPlain, 'zInstall2.conf'), DestPlain, Res), 'plain install succeeds');
     Check(Res.Success and (Res.FileCount = 5), 'plain install file count = 5');
     Check(CompareFixtures(SrcDir, DestPlain), 'plain installed tree matches fixture');
@@ -288,6 +301,7 @@ begin
     Check(CompareFixtures(SrcDir, DestGui + '_vcl'), 'VCL silent installed tree matches');
   end;
 
+  Logger.Free;
   Writeln(Format('SUMMARY: passed=%d failed=%d', [Passed, Failed]));
   if Failed > 0 then
     Halt(1);

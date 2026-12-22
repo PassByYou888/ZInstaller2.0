@@ -1,9 +1,13 @@
-﻿{{
+﻿{
   ZInstaller2.0 - modern ZDB2-based installer toolkit.
   Copyright (C) 2026 PassByYou888 (lao zhang)
   Licensed under the GNU General Public License v3.0 or later.
   See LICENSE and THIRD_PARTY_NOTICES.md in the repository root.
 }
+
+{$IFDEF FPC}
+  {$MODE DELPHI}{$H+}
+{$ENDIF}
 
 unit ZInstaller2.Packager;
 
@@ -47,7 +51,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes,
+  SysUtils, Classes,
   Z.Core, Z.PascalStrings, Z.UnicodeMixedLib, Z.MemoryStream,
   Z.TextDataEngine, Z.Cipher, Z.ListEngine, Z.ZDB2, Z.ZDB2.FileEncoder;
 
