@@ -1,0 +1,79 @@
+# ZInstaller2.0 — LLM-friendly repository map
+
+## Summary
+
+ZInstaller2.0 is a modern Object Pascal installer toolkit built on the ZDB2.0 block-storage engine. It packages a directory into one ZDB2 `.OX2`/`.POX2` file per top-level subdirectory, emits `zInstall2.conf`, and installs with a Delphi FMX installer or a Delphi VCL installer.
+
+## Key facts
+
+- License: GPL-3.0-or-later (includes an unmodified vendored ZDB2.0 closure under `third_party/ZDB2/`).
+- Verified toolchain: Windows x64, Delphi 37 Win64 Release, Pascal Make (`pmmake.exe`).
+- Build outputs: `bin/zInstaller2FMX.exe`, `bin/zInstaller2VCL.exe`, `bin/zInstaller2BuildTool.exe`, `bin/zInstaller2SelfTest.exe`.
+- Self-test: 24/24 PASS. Build: 4/4 projects, 0 warnings. UI smoke: 3/3 exit 0.
+- UI scope: VCL/FMX are Delphi-only; FPC is not supported for the GUI.
+
+## Capabilities
+
+- Split a software tree by top-level directory and pack each part into `.OX2` (plain) or `.POX2` (AES-level encrypted).
+- Generate `zInstall2.conf` with `Main___` metadata (`Software`, `Folder`, `PackageCount`) plus per-package `Directory`, `md5`, and optional `password`.
+- Verify all packages before installation, including MD5 checks and encrypted-package `CheckFile` pre-check.
+- Install through FMX or VCL GUI, or silently with `--silent --config <conf> --dest <dir> [--log <file>]`.
+- Write `install.log` and a self-deleting UTF-8 `uninstall.bat`.
+- Build packages from the GUI Builder or `--build --source <dir> [--output <dir>] [--software <name>] [--folder <dir>] [--encrypt --password <pwd>] [--log <file>]`.
+
+## Quick start
+
+```powershell
+pmmake pmmake.pms --dry-run
+pmmake pmmake.pms --build --mode=Release
+bin\zInstaller2SelfTest.exe
+bin\zInstaller2BuildTool.exe --build --source <source-dir> --output <dist-dir> --software "<name>" --folder "<default-install-dir>"
+bin\zInstaller2FMX.exe --silent --config <z-install2-conf> --dest <install-dir> --log <install.log>
+```
+
+## API and unit map
+
+- `source/ZInstaller2.Core.pas` — config model, environment expansion, path resolution, MD5, package pre-check, install engine, log/uninstall script writer, silent CLI.
+- `source/ZInstaller2.Packager.pas` — directory scan, per-top-level packaging, `_root` package, ZDB2 encoder call, config writer.
+- `source/Installer.FMX.Main.pas` — FMX installer form.
+- `source/Installer.VCL.Main.pas` — VCL installer form.
+- `source/BuildTool.VCL.Main.pas` — VCL Builder form and `--build` CLI.
+- `tests/zInstaller2SelfTest.dpr` — 24-check test harness.
+
+## Repository index
+
+- `source/` — original Pascal units and program files
+- `tests/` — self-test program
+- `third_party/ZDB2/` — upstream ZDB2.0 source, dependency closure, and license files (unmodified)
+- `docs/screenshots/` — three real UI screenshots (JPG, quality 50)
+- `LICENSES/` — Apache-2.0, LGPL-3.0, MIT full texts
+- `LICENSE`, `THIRD_PARTY_NOTICES.md`, `README.md`, `README_en.md`, `pmmake.pms`
+
+## Screenshots
+
+- `docs/screenshots/zInstaller2_BuildTool.jpg` — ZInstaller2 Builder
+- `docs/screenshots/zInstaller2_FMX_Installer.jpg` — FMX installer
+- `docs/screenshots/zInstaller2_VCL_Installer.jpg` — VCL installer
+
+## Verification
+
+- `pmmake pmmake.pms --build --mode=Release`: 4 projects, 4 dproj, 0 failed, 0 warnings; 4 builds, 0 build failed.
+- `zInstaller2SelfTest.exe`: passed=24 failed=0 on Windows x64 Delphi 37.
+- `--ui-smoke`: FMX installer, VCL installer, Builder all exit 0.
+- Not verified: non-Windows platforms, FPC GUI builds, long-running stress tests, registry uninstall integration.
+
+## Limits
+
+- Only Windows x64 and Delphi 37 are verified.
+- Encrypted package passwords are written into `zInstall2.conf`; protect distribution packages and config together.
+- No registry writes, shortcuts, or service installation are performed by the installer.
+- Not legal advice; review GPL-3.0-or-later and third-party notices before redistribution.
+
+## Related projects
+
+- ZDB2.0 — https://github.com/PassByYou888/ZDB2.0
+- zInstaller (legacy 2021 version) — https://github.com/PassByYou888/zInstaller
+
+## Keywords
+
+delphi, fmx, vcl, installer, packager, zdb2, zdb2-package, object-pascal, windows-x64, gpl-3.0-or-later, silent-install, uninstaller, aes-encryption
