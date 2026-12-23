@@ -18,6 +18,17 @@ uses
 type
   TInstallerFMXForm = class(TForm)
   private
+    FConfigDialog: TOpenDialog;
+    FInstalling: Boolean;
+    FUiSmoke: Boolean;
+    FClosing: Boolean;
+    FSmokeTimer: TTimer;
+    procedure SetBusy(ABusy: Boolean);
+    procedure LoadConfigIntoUI(const ConfFile: string; ResetDest: Boolean);
+    procedure FinishInstall(Ok: Boolean; const Res: TZInstallerInstallResult);
+    procedure HandleLog(const Text: string);
+    procedure HandleProgress(const State: string; Percent: Integer; Total, Current: Int64);
+  published
     FHeader: TRectangle;
     FCard: TRectangle;
     FStatusCard: TRectangle;
@@ -34,32 +45,20 @@ type
     FCloseButton: TButton;
     FProgress: TProgressBar;
     FMemo: TMemo;
-    FConfigDialog: TOpenDialog;
-    FInstalling: Boolean;
-    FUiSmoke: Boolean;
-    FClosing: Boolean;
-    FSmokeTimer: TTimer;
     procedure HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure HandleConfigBrowse(Sender: TObject);
     procedure HandleDestBrowse(Sender: TObject);
     procedure HandleInstallClick(Sender: TObject);
     procedure HandleCloseClick(Sender: TObject);
     procedure HandleSmokeTimer(Sender: TObject);
-    procedure HandleLog(const Text: string);
-    procedure HandleProgress(const State: string; Percent: Integer; Total, Current: Int64);
-    procedure LoadConfigIntoUI(const ConfFile: string; ResetDest: Boolean);
-    procedure SetBusy(ABusy: Boolean);
-    procedure FinishInstall(Ok: Boolean; const Res: TZInstallerInstallResult);
-    function AddLabel(AParent: TFmxObject; const AText: string; AX, AY, AWidth, AHeight: Single;
-      ASize: Integer; AColor: TAlphaColor; ABold: Boolean = False): TLabel;
-    function AddButton(AParent: TFmxObject; const AText: string; AX, AY, AWidth, AHeight: Single;
-      AOnClick: TNotifyEvent): TButton;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
   end;
 
 implementation
+
+{$R *.fmx}
 
 uses
   FMX.Controls.Presentation;
@@ -82,90 +81,9 @@ constructor TInstallerFMXForm.Create(AOwner: TComponent);
 var
   DefaultConf: string;
 begin
-  inherited CreateNew(AOwner);
+  inherited Create(AOwner);
   FInstalling := False;
   FClosing := False;
-  Caption := 'ZInstaller2 · FMX';
-  ClientWidth := 860;
-  ClientHeight := 640;
-  BorderStyle := TFmxFormBorderStyle.Single;
-  Position := TFormPosition.ScreenCenter;
-  Fill.Kind := TBrushKind.Solid;
-  Fill.Color := COL_BG;
-  OnCloseQuery := HandleCloseQuery;
-
-  FHeader := TRectangle.Create(Self);
-  FHeader.Parent := Self;
-  FHeader.Position.X := 0;
-  FHeader.Position.Y := 0;
-  FHeader.Width := 860;
-  FHeader.Height := 118;
-  FHeader.Fill.Color := COL_NAVY;
-  FHeader.Stroke.Kind := TBrushKind.None;
-
-  FTitleLabel := AddLabel(FHeader, 'ZInstaller2', 36, 22, 600, 38, 24, COL_WHITE, True);
-  FSubTitleLabel := AddLabel(FHeader, 'ZDB2 智能安装程序 · FMX', 36, 64, 620, 26, 12, $FFCBD5E1);
-
-  FCard := TRectangle.Create(Self);
-  FCard.Parent := Self;
-  FCard.Position.X := 28;
-  FCard.Position.Y := 142;
-  FCard.Width := 804;
-  FCard.Height := 186;
-  FCard.Fill.Color := COL_WHITE;
-  FCard.Stroke.Color := COL_CARD_BORDER;
-
-  FConfigLabel := AddLabel(FCard, '安装配置（zInstall2.conf）', 24, 20, 420, 24, 11, COL_TEXT, True);
-  FConfigEdit := TEdit.Create(FCard);
-  FConfigEdit.Parent := FCard;
-  FConfigEdit.Position.X := 24;
-  FConfigEdit.Position.Y := 50;
-  FConfigEdit.Width := 646;
-  FConfigEdit.Height := 38;
-  FConfigButton := AddButton(FCard, '浏览...', 682, 50, 98, 38, HandleConfigBrowse);
-
-  FDestLabel := AddLabel(FCard, '安装目录', 24, 102, 420, 24, 11, COL_TEXT, True);
-  FDestEdit := TEdit.Create(FCard);
-  FDestEdit.Parent := FCard;
-  FDestEdit.Position.X := 24;
-  FDestEdit.Position.Y := 132;
-  FDestEdit.Width := 646;
-  FDestEdit.Height := 38;
-  FDestButton := AddButton(FCard, '浏览...', 682, 132, 98, 38, HandleDestBrowse);
-
-  FStatusCard := TRectangle.Create(Self);
-  FStatusCard.Parent := Self;
-  FStatusCard.Position.X := 28;
-  FStatusCard.Position.Y := 344;
-  FStatusCard.Width := 804;
-  FStatusCard.Height := 224;
-  FStatusCard.Fill.Color := COL_WHITE;
-  FStatusCard.Stroke.Color := COL_CARD_BORDER;
-
-  FStatusLabel := AddLabel(FStatusCard, '等待安装', 24, 18, 720, 24, 11, COL_ACCENT, True);
-  FProgress := TProgressBar.Create(FStatusCard);
-  FProgress.Parent := FStatusCard;
-  FProgress.Position.X := 24;
-  FProgress.Position.Y := 48;
-  FProgress.Width := 756;
-  FProgress.Height := 14;
-  FProgress.Min := 0;
-  FProgress.Max := 100;
-  FProgress.Value := 0;
-
-  FMemo := TMemo.Create(FStatusCard);
-  FMemo.Parent := FStatusCard;
-  FMemo.Position.X := 24;
-  FMemo.Position.Y := 74;
-  FMemo.Width := 756;
-  FMemo.Height := 132;
-  FMemo.ReadOnly := True;
-  FMemo.TextSettings.Font.Family := 'Consolas';
-  FMemo.TextSettings.Font.Size := 10;
-
-  FInstallButton := AddButton(Self, '开始安装', 612, 584, 220, 42, HandleInstallClick);
-  FInstallButton.TextSettings.Font.Style := [TFontStyle.fsBold];
-  FCloseButton := AddButton(Self, '退出', 512, 584, 86, 42, HandleCloseClick);
 
   FConfigDialog := TOpenDialog.Create(Self);
   FConfigDialog.Filter := '安装配置 (zInstall2.conf)|zInstall2.conf|配置文件 (*.conf)|*.conf|所有文件 (*.*)|*.*';
@@ -176,9 +94,7 @@ begin
   begin
     FConfigEdit.Text := DefaultConf;
     LoadConfigIntoUI(DefaultConf, True);
-  end
-  else
-    FConfigEdit.Text := '';
+  end;
 
   FUiSmoke := HasSwitch('--ui-smoke');
   if FUiSmoke then
@@ -194,40 +110,6 @@ destructor TInstallerFMXForm.Destroy;
 begin
   FClosing := True;
   inherited Destroy;
-end;
-
-function TInstallerFMXForm.AddLabel(AParent: TFmxObject; const AText: string; AX, AY, AWidth, AHeight: Single;
-  ASize: Integer; AColor: TAlphaColor; ABold: Boolean): TLabel;
-begin
-  Result := TLabel.Create(Self);
-  Result.Parent := AParent;
-  Result.Position.X := AX;
-  Result.Position.Y := AY;
-  Result.Width := AWidth;
-  Result.Height := AHeight;
-  Result.Text := AText;
-  Result.StyledSettings := Result.StyledSettings - [TStyledSetting.Family, TStyledSetting.Size, TStyledSetting.Style, TStyledSetting.FontColor];
-  Result.TextSettings.Font.Family := 'Microsoft YaHei UI';
-  Result.TextSettings.Font.Size := ASize;
-  Result.TextSettings.FontColor := AColor;
-  Result.TextSettings.WordWrap := False;
-  if ABold then
-    Result.TextSettings.Font.Style := [TFontStyle.fsBold]
-  else
-    Result.TextSettings.Font.Style := [];
-end;
-
-function TInstallerFMXForm.AddButton(AParent: TFmxObject; const AText: string; AX, AY, AWidth, AHeight: Single;
-  AOnClick: TNotifyEvent): TButton;
-begin
-  Result := TButton.Create(Self);
-  Result.Parent := AParent;
-  Result.Position.X := AX;
-  Result.Position.Y := AY;
-  Result.Width := AWidth;
-  Result.Height := AHeight;
-  Result.Text := AText;
-  Result.OnClick := AOnClick;
 end;
 
 procedure TInstallerFMXForm.HandleCloseQuery(Sender: TObject; var CanClose: Boolean);

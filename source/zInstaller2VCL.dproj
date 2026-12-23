@@ -55,7 +55,10 @@
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
         <DCCReference Include="zInstaller2VCL.dpr"/>
-        <DCCReference Include="Installer.VCL.Main.pas"/>
+        <DCCReference Include="Installer.VCL.Main.pas">
+            <Form>InstallerVCLForm</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
         <DCCReference Include="ZInstaller2.Core.pas"/>
     </ItemGroup>
     <ItemGroup>

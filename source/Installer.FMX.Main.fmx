@@ -1,0 +1,225 @@
+object InstallerFMXForm: TInstallerFMXForm
+  Left = 0
+  Top = 0
+  Caption = 'ZInstaller2 · FMX'
+  ClientHeight = 640
+  ClientWidth = 860
+  Position = ScreenCenter
+  BorderStyle = Single
+  Fill.Kind = Solid
+  Fill.Color = xFFF1F5F9
+  FormFactor.Width = 320
+  FormFactor.Height = 480
+  FormFactor.Devices = [Desktop]
+  DesignerMasterStyle = 0
+  object FHeader: TRectangle
+    Position.X = 0.000000000000000000
+    Position.Y = 0.000000000000000000
+    Size.Width = 860.000000000000000000
+    Size.Height = 118.000000000000000000
+    Size.PlatformDefault = False
+    Fill.Kind = Solid
+    Fill.Color = xFF0F172A
+    Stroke.Kind = None
+    object FTitleLabel: TLabel
+      Position.X = 36.000000000000000000
+      Position.Y = 22.000000000000000000
+      Size.Width = 600.000000000000000000
+      Size.Height = 38.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'ZInstaller2'
+      StyledSettings = []
+      TextSettings.Font.Family = 'Microsoft YaHei UI'
+      TextSettings.Font.Size = 24.000000000000000000
+      TextSettings.Font.Style = [fsBold]
+      TextSettings.FontColor = xFFFFFFFF
+      TextSettings.WordWrap = False
+    end
+    object FSubTitleLabel: TLabel
+      Position.X = 36.000000000000000000
+      Position.Y = 64.000000000000000000
+      Size.Width = 680.000000000000000000
+      Size.Height = 26.000000000000000000
+      Size.PlatformDefault = False
+      Text = 'ZDB2 智能安装程序 · FMX'
+      StyledSettings = []
+      TextSettings.Font.Family = 'Microsoft YaHei UI'
+      TextSettings.Font.Size = 12.000000000000000000
+      TextSettings.Font.Style = []
+      TextSettings.FontColor = xFFCBD5E1
+      TextSettings.WordWrap = False
+    end
+  end
+  object FCard: TRectangle
+    Position.X = 28.000000000000000000
+    Position.Y = 142.000000000000000000
+    Size.Width = 804.000000000000000000
+    Size.Height = 186.000000000000000000
+    Size.PlatformDefault = False
+    Fill.Kind = Solid
+    Fill.Color = xFFFFFFFF
+    Stroke.Kind = Solid
+    Stroke.Color = xFFE2E8F0
+    object FConfigLabel: TLabel
+      Position.X = 24.000000000000000000
+      Position.Y = 18.000000000000000000
+      Size.Width = 420.000000000000000000
+      Size.Height = 24.000000000000000000
+      Size.PlatformDefault = False
+      Text = '安装配置（zInstall2.conf）'
+      StyledSettings = []
+      TextSettings.Font.Family = 'Microsoft YaHei UI'
+      TextSettings.Font.Size = 12.000000000000000000
+      TextSettings.Font.Style = [fsBold]
+      TextSettings.FontColor = xFF0F172A
+      TextSettings.WordWrap = False
+    end
+    object FConfigEdit: TEdit
+      Position.X = 24.000000000000000000
+      Position.Y = 48.000000000000000000
+      Size.Width = 646.000000000000000000
+      Size.Height = 38.000000000000000000
+      Size.PlatformDefault = False
+      StyleLookup = 'editstyle'
+      Text = ''
+      StyledSettings = []
+      TextSettings.Font.Family = 'Microsoft YaHei UI'
+      TextSettings.Font.Size = 12.000000000000000000
+      TextSettings.FontColor = xFF0F172A
+    end
+    object FConfigButton: TButton
+      Position.X = 682.000000000000000000
+      Position.Y = 48.000000000000000000
+      Size.Width = 98.000000000000000000
+      Size.Height = 38.000000000000000000
+      Size.PlatformDefault = False
+      StyleLookup = 'buttonstyle'
+      Text = '浏览...'
+      StyledSettings = []
+      TextSettings.Font.Family = 'Microsoft YaHei UI'
+      TextSettings.Font.Size = 12.000000000000000000
+      TextSettings.FontColor = xFF0F172A
+      OnClick = HandleConfigBrowse
+    end
+    object FDestLabel: TLabel
+      Position.X = 24.000000000000000000
+      Position.Y = 100.000000000000000000
+      Size.Width = 420.000000000000000000
+      Size.Height = 24.000000000000000000
+      Size.PlatformDefault = False
+      Text = '安装目录'
+      StyledSettings = []
+      TextSettings.Font.Family = 'Microsoft YaHei UI'
+      TextSettings.Font.Size = 12.000000000000000000
+      TextSettings.Font.Style = [fsBold]
+      TextSettings.FontColor = xFF0F172A
+      TextSettings.WordWrap = False
+    end
+    object FDestEdit: TEdit
+      Position.X = 24.000000000000000000
+      Position.Y = 130.000000000000000000
+      Size.Width = 646.000000000000000000
+      Size.Height = 38.000000000000000000
+      Size.PlatformDefault = False
+      StyleLookup = 'editstyle'
+      Text = ''
+      StyledSettings = []
+      TextSettings.Font.Family = 'Microsoft YaHei UI'
+      TextSettings.Font.Size = 12.000000000000000000
+      TextSettings.FontColor = xFF0F172A
+    end
+    object FDestButton: TButton
+      Position.X = 682.000000000000000000
+      Position.Y = 130.000000000000000000
+      Size.Width = 98.000000000000000000
+      Size.Height = 38.000000000000000000
+      Size.PlatformDefault = False
+      StyleLookup = 'buttonstyle'
+      Text = '浏览...'
+      StyledSettings = []
+      TextSettings.Font.Family = 'Microsoft YaHei UI'
+      TextSettings.Font.Size = 12.000000000000000000
+      TextSettings.FontColor = xFF0F172A
+      OnClick = HandleDestBrowse
+    end
+  end
+  object FStatusCard: TRectangle
+    Position.X = 28.000000000000000000
+    Position.Y = 344.000000000000000000
+    Size.Width = 804.000000000000000000
+    Size.Height = 224.000000000000000000
+    Size.PlatformDefault = False
+    Fill.Kind = Solid
+    Fill.Color = xFFFFFFFF
+    Stroke.Kind = Solid
+    Stroke.Color = xFFE2E8F0
+    object FStatusLabel: TLabel
+      Position.X = 24.000000000000000000
+      Position.Y = 16.000000000000000000
+      Size.Width = 720.000000000000000000
+      Size.Height = 24.000000000000000000
+      Size.PlatformDefault = False
+      Text = '等待安装'
+      StyledSettings = []
+      TextSettings.Font.Family = 'Microsoft YaHei UI'
+      TextSettings.Font.Size = 12.000000000000000000
+      TextSettings.Font.Style = [fsBold]
+      TextSettings.FontColor = xFF2563EB
+      TextSettings.WordWrap = False
+    end
+    object FProgress: TProgressBar
+      Position.X = 24.000000000000000000
+      Position.Y = 46.000000000000000000
+      Size.Width = 756.000000000000000000
+      Size.Height = 14.000000000000000000
+      Size.PlatformDefault = False
+      Min = 0.000000000000000000
+      Max = 100.000000000000000000
+      Value = 0.000000000000000000
+    end
+    object FMemo: TMemo
+      Position.X = 24.000000000000000000
+      Position.Y = 72.000000000000000000
+      Size.Width = 756.000000000000000000
+      Size.Height = 132.000000000000000000
+      Size.PlatformDefault = False
+      StyleLookup = 'memostyle'
+      ReadOnly = True
+      Text = ''
+      StyledSettings = []
+      TextSettings.Font.Family = 'Consolas'
+      TextSettings.Font.Size = 12.000000000000000000
+      TextSettings.FontColor = xFF0F172A
+      TextSettings.WordWrap = True
+    end
+  end
+  object FInstallButton: TButton
+    Position.X = 612.000000000000000000
+    Position.Y = 584.000000000000000000
+    Size.Width = 220.000000000000000000
+    Size.Height = 42.000000000000000000
+    Size.PlatformDefault = False
+    StyleLookup = 'buttonstyle'
+    Text = '开始安装'
+    StyledSettings = []
+    TextSettings.Font.Family = 'Microsoft YaHei UI'
+    TextSettings.Font.Size = 12.000000000000000000
+    TextSettings.Font.Style = [fsBold]
+    TextSettings.FontColor = xFF0F172A
+    OnClick = HandleInstallClick
+  end
+  object FCloseButton: TButton
+    Position.X = 512.000000000000000000
+    Position.Y = 584.000000000000000000
+    Size.Width = 86.000000000000000000
+    Size.Height = 42.000000000000000000
+    Size.PlatformDefault = False
+    StyleLookup = 'buttonstyle'
+    Text = '退出'
+    StyledSettings = []
+    TextSettings.Font.Family = 'Microsoft YaHei UI'
+    TextSettings.Font.Size = 12.000000000000000000
+    TextSettings.FontColor = xFF0F172A
+    OnClick = HandleCloseClick
+  end
+end

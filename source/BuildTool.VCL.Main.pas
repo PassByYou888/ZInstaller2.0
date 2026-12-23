@@ -19,15 +19,41 @@ uses
 type
   TBuildToolVCLForm = class(TForm)
   private
-    FSourceEdit, FOutputEdit, FSoftwareEdit, FFolderEdit, FPasswordEdit: TEdit;
-    FEncryptCheck, FCopyCheck: TCheckBox;
-    FBuildButton, FCloseButton: TButton;
-    FStatusLabel: TLabel;
-    FProgress: TProgressBar;
-    FMemo: TMemo;
     FBuilding: Boolean;
     FClosing: Boolean;
     FUiSmoke: Boolean;
+    procedure HandleLog(const Text: string);
+    procedure HandleProgress(const State: string; Percent: Integer; Total, Current: Int64);
+    procedure SetBusy(ABusy: Boolean);
+    procedure FinishBuild(Ok: Boolean; const Summary: TZInstallerBuildSummary);
+  published
+    Header: TPanel;
+    TitleLbl: TLabel;
+    SubLbl: TLabel;
+    Card1: TPanel;
+    LblSource: TLabel;
+    FSourceEdit: TEdit;
+    BtnSourceBrowse: TButton;
+    LblOutput: TLabel;
+    FOutputEdit: TEdit;
+    BtnOutputBrowse: TButton;
+    LblSoftware: TLabel;
+    FSoftwareEdit: TEdit;
+    LblFolder: TLabel;
+    FFolderEdit: TEdit;
+    Card2: TPanel;
+    FEncryptCheck: TCheckBox;
+    LblPassword: TLabel;
+    FPasswordEdit: TEdit;
+    LblEncryptNote: TLabel;
+    FCopyCheck: TCheckBox;
+    LblCopyNote: TLabel;
+    StatusCard: TPanel;
+    FStatusLabel: TLabel;
+    FProgress: TProgressBar;
+    FMemo: TMemo;
+    FCloseButton: TButton;
+    FBuildButton: TButton;
     FSmokeTimer: TTimer;
     procedure HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure HandleSourceBrowse(Sender: TObject);
@@ -36,15 +62,6 @@ type
     procedure HandleBuildClick(Sender: TObject);
     procedure HandleCloseClick(Sender: TObject);
     procedure HandleSmokeTimer(Sender: TObject);
-    procedure HandleLog(const Text: string);
-    procedure HandleProgress(const State: string; Percent: Integer; Total, Current: Int64);
-    procedure SetBusy(ABusy: Boolean);
-    procedure FinishBuild(Ok: Boolean; const Summary: TZInstallerBuildSummary);
-    function AddLabel(AParent: TWinControl; const AText: string; AX, AY, AWidth, AHeight: Integer;
-      ASize: Integer; AColor: TColor; ABold: Boolean = False): TLabel;
-    function AddEdit(AParent: TWinControl; AX, AY, AWidth, AHeight: Integer): TEdit;
-    function AddButton(AParent: TWinControl; const AText: string; AX, AY, AWidth, AHeight: Integer;
-      AOnClick: TNotifyEvent): TButton;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
@@ -54,168 +71,21 @@ function TryHandleBuildCommandLine(out ExitCode: Integer): Boolean;
 
 implementation
 
-const
-  COL_BG = $00F9F5F1;
-  COL_NAVY = $0029170F;
-  COL_ACCENT = $00EB6325;
-  COL_TEXT = $0029170F;
-  COL_MUTED = $008B7464;
+{$R *.dfm}
 
 constructor TBuildToolVCLForm.Create(AOwner: TComponent);
-var
-  Header, Card1, Card2, StatusCard: TPanel;
-  TitleLbl, SubLbl: TLabel;
-  EncLabel, PwdLabel, CopyLabel: TLabel;
 begin
-  inherited CreateNew(AOwner);
+  inherited Create(AOwner);
   FBuilding := False;
   FClosing := False;
-  Caption := 'ZInstaller2 Builder';
-  ClientWidth := 780;
-  ClientHeight := 680;
-  BorderStyle := bsSingle;
-  Position := poScreenCenter;
-  Color := COL_BG;
-  Font.Name := 'Microsoft YaHei UI';
-  Font.Size := 10;
-  OnCloseQuery := HandleCloseQuery;
-
-  Header := TPanel.Create(Self);
-  Header.Parent := Self;
-  Header.SetBounds(0, 0, 780, 108);
-  Header.BevelOuter := bvNone;
-  Header.Color := COL_NAVY;
-  Header.ParentBackground := False;
-  TitleLbl := AddLabel(Header, 'ZInstaller2 Builder', 30, 18, 620, 38, 22, clWhite, True);
-  TitleLbl.Transparent := True;
-  SubLbl := AddLabel(Header, '把目录打包为 ZDB2 安装包，并生成 zInstall2.conf', 30, 60, 660, 24, 10, RGB(203, 213, 225));
-  SubLbl.Transparent := True;
-
-  Card1 := TPanel.Create(Self);
-  Card1.Parent := Self;
-  Card1.SetBounds(24, 128, 732, 244);
-  Card1.BevelOuter := bvNone;
-  Card1.Color := clWhite;
-  Card1.ParentBackground := False;
-
-  AddLabel(Card1, '源目录（要安装的内容）', 22, 16, 420, 22, 10, COL_TEXT, True);
-  FSourceEdit := AddEdit(Card1, 22, 42, 580, 32);
-  AddButton(Card1, '浏览...', 612, 42, 98, 32, HandleSourceBrowse);
-
-  AddLabel(Card1, '输出目录（安装包与 conf 放置位置）', 22, 84, 480, 22, 10, COL_TEXT, True);
-  FOutputEdit := AddEdit(Card1, 22, 110, 580, 32);
-  AddButton(Card1, '浏览...', 612, 110, 98, 32, HandleOutputBrowse);
-
-  AddLabel(Card1, '软件名称', 22, 152, 200, 22, 10, COL_TEXT, True);
-  FSoftwareEdit := AddEdit(Card1, 22, 178, 336, 32);
-  AddLabel(Card1, '默认安装目录', 376, 152, 220, 22, 10, COL_TEXT, True);
-  FFolderEdit := AddEdit(Card1, 376, 178, 334, 32);
-
-  Card2 := TPanel.Create(Self);
-  Card2.Parent := Self;
-  Card2.SetBounds(24, 384, 732, 108);
-  Card2.BevelOuter := bvNone;
-  Card2.Color := clWhite;
-  Card2.ParentBackground := False;
-
-  FEncryptCheck := TCheckBox.Create(Card2);
-  FEncryptCheck.Parent := Card2;
-  FEncryptCheck.SetBounds(22, 14, 160, 24);
-  FEncryptCheck.Caption := '加密安装包（AES 级别口令封装）';
-  FEncryptCheck.OnClick := HandleEncryptChange;
-  PwdLabel := AddLabel(Card2, '安装密码', 22, 48, 90, 22, 10, COL_TEXT, False);
-  FPasswordEdit := AddEdit(Card2, 112, 44, 240, 30);
-  FPasswordEdit.PasswordChar := '*';
-  FPasswordEdit.Enabled := False;
-  EncLabel := AddLabel(Card2, '加密后包扩展名为 .POX2，密码会写入配置以便安装器读取。', 376, 48, 330, 42, 9, COL_MUTED);
-  FCopyCheck := TCheckBox.Create(Card2);
-  FCopyCheck.Parent := Card2;
-  FCopyCheck.SetBounds(22, 78, 360, 22);
-  FCopyCheck.Caption := '构建完成后复制 FMX / VCL 安装器到输出目录';
-  FCopyCheck.Checked := True;
-  CopyLabel := AddLabel(Card2, '仅当安装器可执行文件位于 Builder 同目录时复制。', 376, 80, 330, 22, 9, COL_MUTED);
-
-  StatusCard := TPanel.Create(Self);
-  StatusCard.Parent := Self;
-  StatusCard.SetBounds(24, 504, 732, 112);
-  StatusCard.BevelOuter := bvNone;
-  StatusCard.Color := clWhite;
-  StatusCard.ParentBackground := False;
-
-  FStatusLabel := AddLabel(StatusCard, '等待开始', 18, 12, 690, 22, 10, COL_ACCENT, True);
-  FProgress := TProgressBar.Create(StatusCard);
-  FProgress.Parent := StatusCard;
-  FProgress.SetBounds(18, 38, 696, 12);
-  FProgress.Min := 0;
-  FProgress.Max := 100;
-  FProgress.Position := 0;
-  FProgress.Smooth := True;
-
-  FMemo := TMemo.Create(StatusCard);
-  FMemo.Parent := StatusCard;
-  FMemo.SetBounds(18, 56, 696, 48);
-  FMemo.ReadOnly := True;
-  FMemo.ScrollBars := ssVertical;
-  FMemo.Color := RGB(15, 23, 42);
-  FMemo.Font.Name := 'Consolas';
-  FMemo.Font.Size := 9;
-  FMemo.Font.Color := RGB(226, 232, 240);
-  FMemo.BorderStyle := bsNone;
-
-  FCloseButton := AddButton(Self, '退出', 450, 628, 86, 38, HandleCloseClick);
-  FBuildButton := AddButton(Self, '打包并生成配置', 550, 628, 206, 38, HandleBuildClick);
-  FBuildButton.Font.Style := [fsBold];
-  FBuildButton.Default := True;
-
   FUiSmoke := HasSwitch('--ui-smoke');
-  if FUiSmoke then
-  begin
-    FSmokeTimer := TTimer.Create(Self);
-    FSmokeTimer.Interval := 500;
-    FSmokeTimer.OnTimer := HandleSmokeTimer;
-    FSmokeTimer.Enabled := True;
-  end;
+  FSmokeTimer.Enabled := FUiSmoke;
 end;
 
 destructor TBuildToolVCLForm.Destroy;
 begin
   FClosing := True;
   inherited Destroy;
-end;
-
-function TBuildToolVCLForm.AddLabel(AParent: TWinControl; const AText: string; AX, AY, AWidth, AHeight: Integer;
-  ASize: Integer; AColor: TColor; ABold: Boolean): TLabel;
-begin
-  Result := TLabel.Create(Self);
-  Result.Parent := AParent;
-  Result.SetBounds(AX, AY, AWidth, AHeight);
-  Result.Caption := AText;
-  Result.Font.Name := 'Microsoft YaHei UI';
-  Result.Font.Size := ASize;
-  Result.Font.Color := AColor;
-  if ABold then
-    Result.Font.Style := [fsBold]
-  else
-    Result.Font.Style := [];
-end;
-
-function TBuildToolVCLForm.AddEdit(AParent: TWinControl; AX, AY, AWidth, AHeight: Integer): TEdit;
-begin
-  Result := TEdit.Create(Self);
-  Result.Parent := AParent;
-  Result.SetBounds(AX, AY, AWidth, AHeight);
-  Result.Font.Name := 'Microsoft YaHei UI';
-  Result.Font.Size := 10;
-end;
-
-function TBuildToolVCLForm.AddButton(AParent: TWinControl; const AText: string; AX, AY, AWidth, AHeight: Integer;
-  AOnClick: TNotifyEvent): TButton;
-begin
-  Result := TButton.Create(Self);
-  Result.Parent := AParent;
-  Result.SetBounds(AX, AY, AWidth, AHeight);
-  Result.Caption := AText;
-  Result.OnClick := AOnClick;
 end;
 
 procedure TBuildToolVCLForm.HandleCloseQuery(Sender: TObject; var CanClose: Boolean);

@@ -55,7 +55,10 @@
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
         <DCCReference Include="zInstaller2FMX.dpr"/>
-        <DCCReference Include="Installer.FMX.Main.pas"/>
+        <DCCReference Include="Installer.FMX.Main.pas">
+            <Form>InstallerFMXForm</Form>
+            <FormType>fmx</FormType>
+        </DCCReference>
         <DCCReference Include="ZInstaller2.Core.pas"/>
     </ItemGroup>
     <ItemGroup>

@@ -55,7 +55,10 @@
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
         <DCCReference Include="zInstaller2BuildTool.dpr"/>
-        <DCCReference Include="BuildTool.VCL.Main.pas"/>
+        <DCCReference Include="BuildTool.VCL.Main.pas">
+            <Form>BuildToolVCLForm</Form>
+            <FormType>dfm</FormType>
+        </DCCReference>
         <DCCReference Include="ZInstaller2.Core.pas"/>
         <DCCReference Include="ZInstaller2.Packager.pas"/>
     </ItemGroup>

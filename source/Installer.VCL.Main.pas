@@ -19,19 +19,32 @@ uses
 type
   TInstallerVCLForm = class(TForm)
   private
-    FConfigEdit: TEdit;
-    FDestEdit: TEdit;
-    FConfigButton: TButton;
-    FDestButton: TButton;
-    FInstallButton: TButton;
-    FCloseButton: TButton;
-    FStatusLabel: TLabel;
-    FProgress: TProgressBar;
-    FMemo: TMemo;
-    FConfigDialog: TOpenDialog;
     FInstalling: Boolean;
     FClosing: Boolean;
     FUiSmoke: Boolean;
+    procedure SetBusy(ABusy: Boolean);
+    procedure LoadConfigIntoUI(const ConfFile: string; ResetDest: Boolean);
+    procedure FinishInstall(Ok: Boolean; const Res: TZInstallerInstallResult);
+    procedure HandleLog(const Text: string);
+    procedure HandleProgress(const State: string; Percent: Integer; Total, Current: Int64);
+  published
+    Header: TPanel;
+    TitleLbl: TLabel;
+    SubLbl: TLabel;
+    Card: TPanel;
+    LblConfig: TLabel;
+    FConfigEdit: TEdit;
+    FConfigButton: TButton;
+    LblDest: TLabel;
+    FDestEdit: TEdit;
+    FDestButton: TButton;
+    StatusCard: TPanel;
+    FStatusLabel: TLabel;
+    FProgress: TProgressBar;
+    FMemo: TMemo;
+    FCloseButton: TButton;
+    FInstallButton: TButton;
+    FConfigDialog: TOpenDialog;
     FSmokeTimer: TTimer;
     procedure HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure HandleConfigBrowse(Sender: TObject);
@@ -39,22 +52,14 @@ type
     procedure HandleInstallClick(Sender: TObject);
     procedure HandleCloseClick(Sender: TObject);
     procedure HandleSmokeTimer(Sender: TObject);
-    procedure HandleLog(const Text: string);
-    procedure HandleProgress(const State: string; Percent: Integer; Total, Current: Int64);
-    procedure LoadConfigIntoUI(const ConfFile: string; ResetDest: Boolean);
-    procedure SetBusy(ABusy: Boolean);
-    procedure FinishInstall(Ok: Boolean; const Res: TZInstallerInstallResult);
-    function AddLabel(AParent: TWinControl; const AText: string; AX, AY, AWidth, AHeight: Integer;
-      ASize: Integer; AColor: TColor; ABold: Boolean = False): TLabel;
-    function AddButton(AParent: TWinControl; const AText: string; AX, AY, AWidth, AHeight: Integer;
-      AOnClick: TNotifyEvent): TButton;
-    function AddEdit(AParent: TWinControl; AX, AY, AWidth, AHeight: Integer): TEdit;
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
   end;
 
 implementation
+
+{$R *.dfm}
 
 const
   COL_BG = $00F9F5F1;       // RGB(241,245,249)
@@ -66,87 +71,12 @@ const
 
 constructor TInstallerVCLForm.Create(AOwner: TComponent);
 var
-  Header: TPanel;
-  Card, StatusCard: TPanel;
-  TitleLbl, SubLbl, Lbl: TLabel;
   DefaultConf: string;
 begin
-  inherited CreateNew(AOwner);
+  inherited Create(AOwner);
   FInstalling := False;
   FClosing := False;
-  Caption := 'ZInstaller2 · VCL';
-  ClientWidth := 860;
-  ClientHeight := 640;
-  BorderStyle := bsSingle;
-  Position := poScreenCenter;
-  Color := COL_BG;
-  Font.Name := 'Microsoft YaHei UI';
-  Font.Size := 10;
-  OnCloseQuery := HandleCloseQuery;
-
-  Header := TPanel.Create(Self);
-  Header.Parent := Self;
-  Header.SetBounds(0, 0, 860, 118);
-  Header.BevelOuter := bvNone;
-  Header.Color := COL_NAVY;
-  Header.ParentBackground := False;
-  Header.TabStop := False;
-
-  TitleLbl := AddLabel(Header, 'ZInstaller2', 36, 20, 620, 40, 24, clWhite, True);
-  TitleLbl.Transparent := True;
-  SubLbl := AddLabel(Header, 'ZDB2 智能安装程序 · VCL 原生界面', 36, 64, 680, 26, 11, RGB(203, 213, 225));
-  SubLbl.Transparent := True;
-
-  Card := TPanel.Create(Self);
-  Card.Parent := Self;
-  Card.SetBounds(28, 142, 804, 186);
-  Card.BevelOuter := bvNone;
-  Card.Color := clWhite;
-  Card.ParentBackground := False;
-
-  AddLabel(Card, '安装配置（zInstall2.conf）', 24, 18, 420, 24, 11, COL_TEXT, True);
-  FConfigEdit := AddEdit(Card, 24, 48, 646, 36);
-  FConfigButton := AddButton(Card, '浏览...', 682, 48, 98, 36, HandleConfigBrowse);
-
-  AddLabel(Card, '安装目录', 24, 100, 420, 24, 11, COL_TEXT, True);
-  FDestEdit := AddEdit(Card, 24, 130, 646, 36);
-  FDestButton := AddButton(Card, '浏览...', 682, 130, 98, 36, HandleDestBrowse);
-
-  StatusCard := TPanel.Create(Self);
-  StatusCard.Parent := Self;
-  StatusCard.SetBounds(28, 344, 804, 224);
-  StatusCard.BevelOuter := bvNone;
-  StatusCard.Color := clWhite;
-  StatusCard.ParentBackground := False;
-
-  FStatusLabel := AddLabel(StatusCard, '等待安装', 24, 16, 740, 24, 11, COL_ACCENT, True);
-  FProgress := TProgressBar.Create(StatusCard);
-  FProgress.Parent := StatusCard;
-  FProgress.SetBounds(24, 46, 756, 14);
-  FProgress.Min := 0;
-  FProgress.Max := 100;
-  FProgress.Position := 0;
-  FProgress.Smooth := True;
-
-  FMemo := TMemo.Create(StatusCard);
-  FMemo.Parent := StatusCard;
-  FMemo.SetBounds(24, 72, 756, 136);
-  FMemo.ReadOnly := True;
-  FMemo.ScrollBars := ssVertical;
-  FMemo.Color := RGB(15, 23, 42);
-  FMemo.Font.Name := 'Consolas';
-  FMemo.Font.Size := 9;
-  FMemo.Font.Color := RGB(226, 232, 240);
-  FMemo.BorderStyle := bsNone;
-
-  FCloseButton := AddButton(Self, '退出', 512, 584, 86, 42, HandleCloseClick);
-  FInstallButton := AddButton(Self, '开始安装', 612, 584, 220, 42, HandleInstallClick);
-  FInstallButton.Font.Style := [fsBold];
-  FInstallButton.Default := True;
-
-  FConfigDialog := TOpenDialog.Create(Self);
-  FConfigDialog.Filter := '安装配置 (zInstall2.conf)|zInstall2.conf|配置文件 (*.conf)|*.conf|所有文件 (*.*)|*.*';
-  FConfigDialog.Options := [ofFileMustExist];
+  FUiSmoke := HasSwitch('--ui-smoke');
 
   DefaultConf := ExtractFilePath(ParamStr(0)) + 'zInstall2.conf';
   if FileExists(DefaultConf) then
@@ -155,56 +85,13 @@ begin
     LoadConfigIntoUI(DefaultConf, True);
   end;
 
-  FUiSmoke := HasSwitch('--ui-smoke');
-  if FUiSmoke then
-  begin
-    FSmokeTimer := TTimer.Create(Self);
-    FSmokeTimer.Interval := 500;
-    FSmokeTimer.OnTimer := HandleSmokeTimer;
-    FSmokeTimer.Enabled := True;
-  end;
+  FSmokeTimer.Enabled := FUiSmoke;
 end;
 
 destructor TInstallerVCLForm.Destroy;
 begin
   FClosing := True;
   inherited Destroy;
-end;
-
-function TInstallerVCLForm.AddLabel(AParent: TWinControl; const AText: string; AX, AY, AWidth, AHeight: Integer;
-  ASize: Integer; AColor: TColor; ABold: Boolean): TLabel;
-begin
-  Result := TLabel.Create(Self);
-  Result.Parent := AParent;
-  Result.SetBounds(AX, AY, AWidth, AHeight);
-  Result.Caption := AText;
-  Result.Font.Name := 'Microsoft YaHei UI';
-  Result.Font.Size := ASize;
-  Result.Font.Color := AColor;
-  if ABold then
-    Result.Font.Style := [fsBold]
-  else
-    Result.Font.Style := [];
-end;
-
-function TInstallerVCLForm.AddButton(AParent: TWinControl; const AText: string; AX, AY, AWidth, AHeight: Integer;
-  AOnClick: TNotifyEvent): TButton;
-begin
-  Result := TButton.Create(Self);
-  Result.Parent := AParent;
-  Result.SetBounds(AX, AY, AWidth, AHeight);
-  Result.Caption := AText;
-  Result.OnClick := AOnClick;
-end;
-
-function TInstallerVCLForm.AddEdit(AParent: TWinControl; AX, AY, AWidth, AHeight: Integer): TEdit;
-begin
-  Result := TEdit.Create(Self);
-  Result.Parent := AParent;
-  Result.SetBounds(AX, AY, AWidth, AHeight);
-  Result.Font.Name := 'Microsoft YaHei UI';
-  Result.Font.Size := 10;
-  Result.Text := '';
 end;
 
 procedure TInstallerVCLForm.HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
