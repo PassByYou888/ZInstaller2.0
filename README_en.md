@@ -17,7 +17,7 @@ This repository is a complete 2026 rewrite. The old 2021 implementation was remo
 - **Dual-compiler core**: `ZInstaller2.Core.pas` and `ZInstaller2.Packager.pas` compile with both Delphi 37 and FPC 3.2.2; Core / Packager callbacks use classic `of object` method pointers for Delphi/FPC compatibility.
 - **Visual build tools**: the VCL Builder and LCL Builder select source and output directories, software name, default install folder, encryption mode, and password; they can copy the LCL / FMX / VCL installers into the output directory after packaging.
 - **Silent install and automated verification**: installers support `--silent --config <conf> --dest <dir>`, and build tools support `--build --source <dir>`. The LCL UI also supports `--ui-smoke`, `--auto-install`, and `--auto-build` for desktop automation. The Delphi self-test covers 24 checks and the FPC self-test covers 26 checks: plain/encrypted packaging, installation, MD5 comparison, wrong password, bad MD5, uninstall script, and silent installation.
-- **Complete uninstall script**: installation writes a UTF-8 no-BOM `uninstall.bat` that removes installed files, prunes empty directories, and deletes itself.
+- **Complete uninstall script**: installation writes a platform-specific UTF-8 no-BOM script — `uninstall.bat` on Windows and a `#!/bin/sh` `uninstall.sh` on Linux — that removes installed files, prunes empty directories, and deletes itself.
 - **Pascal Make projects**: `pmmake.pms` generates and builds all seven projects (four Delphi Win64 projects and three Lazarus / FPC projects) in one command.
 
 ## Repository layout
@@ -26,7 +26,7 @@ This repository is a complete 2026 rewrite. The old 2021 implementation was remo
 - `source/lcl/` — Lazarus + FPC native LCL theme engine, custom widgets, LCL installer, and LCL Builder sources
 - `tests/` — Delphi and FPC console self-tests for the packaging and installation loop
 - `third_party/ZDB2/` — unmodified upstream ZDB2.0 dependency closure (`src/`, `dep/`, license and platform notes)
-- `docs/screenshots/` — real UI screenshots of the Builder, FMX / VCL / LCL installers, and LCL Builder (including all four LCL themes)
+- `docs/screenshots/` — real UI screenshots of the Builder, FMX / VCL / LCL installers, and LCL Builder, including four LCL themes on both Windows and Linux
 - `LICENSES/` — full text of third-party licenses
 - `pmmake.pms` — Pascal Make project and build script
 - `LICENSE`, `THIRD_PARTY_NOTICES.md` — root license and third-party notices
@@ -41,14 +41,14 @@ flowchart LR
   C --> E[FMX / VCL / LCL installer]
   D --> E
   E --> F[Destination directory]
-  E --> G[install.log and uninstall.bat]
+  E --> G[install.log and uninstall.bat / uninstall.sh]
 ```
 
 ## Quick start
 
 ### 1. Requirements and build
 
-- Verified toolchain: Windows x64, Delphi 37 (Win64 Release), Lazarus 4.x + FPC 3.2.2 (x86_64-win64), and Pascal Make (`pmmake.exe`).
+- Verified toolchains: Windows x64 (Delphi 37 Win64 Release, Lazarus 4.x + FPC 3.2.2 x86_64-win64, Pascal Make) and Linux x86_64 (Lazarus 4.2 + FPC 3.2.2, GTK2, building the LCL projects directly with `lazbuild`). macOS is not verified.
 - The core, packager, Builder, self-tests, FMX installer, and VCL installer compile with Delphi; the LCL installer, LCL Builder, and FPC self-test compile with Lazarus / FPC. FMX / VCL UI depends on Delphi's VCL/FMX runtime and is not built with FPC; use the LCL build when an FPC-compiled UI is required.
 - Make sure `pmmake.exe` is on `PATH`, or call it by its full path.
 
@@ -66,6 +66,8 @@ Build outputs are written to `bin/`:
 - `bin/zInstaller2LCLBuildTool.exe` — Lazarus + FPC LCL Builder (four themes)
 - `bin/zInstaller2SelfTest.exe` — Delphi 24-check self-test
 - `bin/zInstaller2FpcSelfTest.exe` — FPC 26-check self-test
+
+On Linux, `lazbuild` outputs the corresponding files without an `.exe` suffix: `bin/zInstaller2LCL`, `bin/zInstaller2LCLBuildTool`, and `bin/zInstaller2FpcSelfTest`.
 
 ### 2. Package a directory
 
@@ -93,7 +95,7 @@ GUI installation:
 - Start `zInstaller2FMX.exe`, `zInstaller2VCL.exe`, or `zInstaller2LCL.exe`.
 - If `zInstall2.conf` is next to the installer it is loaded at startup; otherwise click Browse to choose a config and a destination directory.
 - Click Start Install. The progress bar and log show verification, unpacking, and writing. Closing is disabled while installation is running.
-- On success, `install.log` and `uninstall.bat` are written to the destination directory.
+- On success, `install.log` and the platform uninstall script are written to the destination directory (`uninstall.bat` on Windows, `uninstall.sh` on Linux).
 - The LCL installer ships with four UI styles: `midnight`, `aurora`, `ember`, and `cyber`. Switch them from the style area or start with `--style=midnight|aurora|ember|cyber`. The LCL UI also accepts `--config <conf>`, `--dest <dir>`, `--ui-smoke`, and `--auto-install` (start installation automatically after the window appears, for UI automation and screenshots).
 
 Silent installation:
@@ -114,7 +116,7 @@ The UI smoke switch `--ui-smoke` closes the window automatically after about 500
 
 ### 4. Uninstall
 
-Run `uninstall.bat` in the destination directory. It deletes files written by the installation, removes empty directories, and finally deletes itself. If you need an entry in Windows Apps & Features, add registry metadata from an upper-level installer or script.
+Run the uninstall script in the destination directory: `uninstall.bat` on Windows or `sh uninstall.sh` on Linux. It deletes files written by the installation, removes empty directories, and finally deletes itself. If you need an entry in Windows Apps & Features, add registry metadata from an upper-level installer or script.
 
 ## Code map
 
@@ -162,31 +164,37 @@ Keys:
 
 ## Verification
 
-All results below were measured on Windows x64 with Release builds (Delphi 37 + Lazarus / FPC 3.2.2):
+All results below are from real runs with Release builds:
 
-- `pmmake pmmake.pms --build --mode=Release`: `projects=7 dproj=4 lpi=3 failed=0 warnings=0`, `builds=7 buildfailed=0`.
-- Delphi `zInstaller2SelfTest.exe`: 24/24 PASS, covering plain pack/install/tree MD5 comparison, encrypted pack/install/tree comparison, wrong password failure, bad MD5 failure, uninstall script execution and file removal, FMX silent install exit 0, and VCL silent install exit 0.
-- FPC `zInstaller2FpcSelfTest.exe`: 26/26 PASS, covering plain/encrypted packaging and installation, MD5 comparison, Chinese file names, wrong password failure, bad MD5 failure, and uninstall script execution with file removal.
-- LCL end-to-end run: the LCL Builder silently packed three encrypted packages and exited 0 while copying the LCL / FMX / VCL installers; the LCL installer silently installed and exited 0, with the three installed files matching the source MD5 values; LCL GUI `--auto-build` and `--auto-install` completed packaging/installation through background threads and exited normally.
-- `--ui-smoke`: all five UI programs — FMX installer, VCL installer, VCL Builder, LCL installer, and LCL Builder — exit 0; eight LCL theme screenshots (four installer + four Builder) were generated and visually inspected.
-- Limits: no long-running stability test, no pressure test with very large real-world packages, no non-Windows validation; the LCL UI is verified only with FPC 3.2.2 / Lazarus on Windows x64; FMX / VCL UI remains Delphi-only; no registry uninstall entry or shortcuts yet.
+- **Windows x64 (Delphi 37 + Lazarus 4.x / FPC 3.2.2)**
+  - `pmmake pmmake.pms --build --mode=Release`: `projects=7 dproj=4 lpi=3 failed=0 warnings=0`, `builds=7 buildfailed=0`.
+  - Delphi `zInstaller2SelfTest.exe`: 24/24 PASS, covering plain pack/install/tree MD5 comparison, encrypted pack/install/tree comparison, wrong password failure, bad MD5 failure, uninstall script execution and file removal, FMX silent install exit 0, and VCL silent install exit 0.
+  - FPC `zInstaller2FpcSelfTest.exe`: 26/26 PASS, covering plain/encrypted packaging and installation, MD5 comparison, Chinese file names, wrong password failure, bad MD5 failure, and `uninstall.bat` execution with file removal.
+  - LCL end-to-end run: the LCL Builder CLI packed three packages and exited 0 while copying the LCL / FMX / VCL installers; the LCL installer silently installed and exited 0, with the three installed files matching the source MD5 values; `uninstall.bat` exited 0 and emptied the destination directory; `--ui-smoke` exited 0 for both the LCL installer and LCL Builder.
+  - Eight Windows LCL theme screenshots (four installer + four Builder) were captured from freshly rebuilt binaries and visually inspected.
+- **Linux x86_64 (Lazarus 4.2 + FPC 3.2.2, GTK2, Xvfb headless desktop)**
+  - `lazbuild` compiled `zInstaller2LCL`, `zInstaller2LCLBuildTool`, and `zInstaller2FpcSelfTest`; the FPC self-test reported 26/26 PASS, including the Chinese file name and `uninstall.sh` execution.
+  - The LCL Builder CLI packed three packages and exited 0 while copying the Linux LCL installer; the LCL installer silently installed and exited 0, writing `install.log` and `uninstall.sh`; `sh uninstall.sh` exited 0 and emptied the destination directory.
+  - `--ui-smoke` exited 0 for both LCL GUI programs; `--auto-build` and `--auto-install` completed packaging/installation through background threads under Xvfb, and the resulting files were checked.
+  - Eight Linux LCL theme screenshots (four installer + four Builder) were captured under Xvfb and visually inspected.
+- **Limits**: macOS is not verified because no macOS machine or VM was available, so there is no real macOS run or screenshot; the LCL UI is verified on Windows x64 and Linux x86_64 only; FMX / VCL UI remains Windows/Delphi-only and is not built on Linux; no long-running stability test, very-large-package stress test, registry uninstall integration, or shortcuts yet.
 
 ## Licensing and legal risk checklist (read before use)
 
 - **GPLv3 distribution duties**: this project is distributed under GPL-3.0-or-later and embeds the GPL-3.0-or-later ZDB2.0 dependency closure. When distributing source or binaries, keep `LICENSE`, `THIRD_PARTY_NOTICES.md`, `LICENSES/`, and the license notices inside `third_party/ZDB2/`, and provide corresponding source under GPLv3. Review GPL compatibility and obligations before closed-source commercial integration; a derivative work cannot be relicensed as closed-source proprietary software.
 - **Third-party licenses**: `third_party/ZDB2/dep/` includes JsonDataObjects (MIT), a Blowfish implementation (Apache-2.0), and historical assembly MD5 helper objects (LGPL-3.0-or-later, selected here for GPLv3 compatibility); full texts are in `LICENSES/`. This project does not modify those upstream files.
 - **Cryptography and export risk**: AES-level cryptography is used; patent, export-control, and compliance risks are for the user to assess. Encrypted package passwords are stored in `zInstall2.conf` for the installer; security relies on protecting the distribution channel and is not suitable for server-side key management.
-- **No warranty and untested scope**: the software is provided “as is”, without express or implied warranty. It was compiled and self-tested only on Windows x64 with Delphi 37 and Lazarus / FPC 3.2.2; other platforms, other compilers, and long-running high-load scenarios were not verified.
+- **No warranty and untested scope**: the software is provided “as is”, without express or implied warranty. It was compiled and self-tested only on Windows x64 (Delphi 37, Lazarus / FPC 3.2.2) and Linux x86_64 (Lazarus 4.2 / FPC 3.2.2); macOS, other compilers, and long-running high-load scenarios were not verified.
 - **Four-step quick check**: 1) can you accept GPL-3.0-or-later source obligations; 2) can you ship this repository's license and third-party notices; 3) do you accept passwords stored in the offline config and cryptography compliance risk; 4) have you run build and install regression tests in your target environment.
 - This checklist is not legal advice and is not a warranty of clean title; consult a qualified lawyer for commercial or compliance questions.
 
 ## Dependencies
 
-- **Build dependencies**: Pascal Make (`pmmake.exe`) generates the projects; Delphi 37 (Win64 Release) builds the FMX / VCL UI and Delphi self-test; Lazarus + FPC 3.2.2 (x86_64-win64) builds the LCL UI and FPC self-test.
-- **Runtime dependencies**: Windows x64; the FMX installer uses the FMX runtime, the VCL installer and Builder use the VCL runtime, and the LCL installer and Builder use the LCL runtime; all are linked into the executables with no project-external DLL dependency.
+- **Build dependencies**: Pascal Make (`pmmake.exe`) generates the projects; Delphi 37 (Win64 Release) builds the FMX / VCL UI and Delphi self-test; Lazarus 4.x + FPC 3.2.2 builds the LCL UI and FPC self-test on both Windows and Linux (on Linux, build the `.lpi` projects directly with `lazbuild`).
+- **Runtime dependencies**: on Windows x64, the FMX installer uses the FMX runtime, the VCL installer and Builder use the VCL runtime, and the LCL installer and Builder use the LCL runtime, all linked into the executables; on Linux x86_64, the LCL installer and Builder require the system GTK2 runtime libraries.
 - **Core library dependency**: [ZDB2.0](https://github.com/PassByYou888/ZDB2.0) (GPL-3.0-or-later), vendored under `third_party/ZDB2/` as a self-contained dependency closure.
 - **Related projects**: [zInstaller](https://github.com/PassByYou888/zInstaller) (the 2021 legacy version replaced by this project), [ZDB2.0](https://github.com/PassByYou888/ZDB2.0).
-- **Requirements**: Windows x64; other platforms are unverified.
+- **Requirements**: Windows x64 (Delphi + Lazarus / FPC) and Linux x86_64 (Lazarus / FPC + GTK2); macOS is not verified.
 
 ## Technology systems
 
@@ -198,8 +206,8 @@ By source-file classification:
 ## Code statistics
 
 - Original Pascal source files: 16 (`source/` 14 + `tests/` 2)
-- Physical lines: 6,873
-- Code lines (non-empty, non-comment): 6,198
+- Physical lines: 6,989
+- Code lines (non-empty, non-comment): 6,290
 - Language composition: Object Pascal 100%
 - Scope: original `.pas`/`.dpr`/`.lpr` files under `source/` and `tests/` only; `third_party/`, project files, screenshots, and binaries are excluded.
 
@@ -207,13 +215,17 @@ By source-file classification:
 
 > Note: this repository was not necessarily generated entirely by AI; much of it may be human-written. The following is only a hypothetical estimate of “what if the entire project were regenerated by AI from scratch”, not an actual cost. Prices use December 2026 API list prices (1 USD ≈ 7.1 CNY), assume daytime work (no off-peak discounts), and conservatively assume more than 3 failed attempts on average (1 success + 3 retries = 4 attempts). Each attempt is estimated at 5x source tokens for input and 2x for output, excluding caching and batch discounts.
 
-- Source size: about 61,700 tokens (sampled at 3.34 characters per token)
-- Hypothetical token usage: about 1,234,000 input tokens and 493,600 output tokens
-- DeepSeek (deepseek-v4-pro daytime price): about CNY 24.4 (USD 3.44)
-- Claude (Claude Sonnet 5.5/5.6): about CNY 52.6 (USD 7.41)
-- GPT (GPT-6.2 Sol): about CNY 52.6 (USD 7.41)
+- Source size: about 62,700 tokens (sampled at 3.34 characters per token)
+- Hypothetical token usage: about 1,255,000 input tokens and 502,000 output tokens
+- DeepSeek (deepseek-v4-pro daytime price): about CNY 24.8 (USD 3.49)
+- Claude (Claude Sonnet 5.5/5.6): about CNY 53.5 (USD 7.53)
+- GPT (GPT-6.2 Sol): about CNY 53.5 (USD 7.53)
 
 ## Screenshots
+
+Screenshots are grouped by platform; the LCL installer and LCL Builder have four themes on both Windows and Linux.
+
+### Delphi UI (Windows)
 
 - ZInstaller2 Builder: choose source and output directories, software name, and default install folder; supports encrypted packaging and copying installers to the output directory.
 
@@ -227,37 +239,73 @@ By source-file classification:
 
 ![ZInstaller2 VCL installer UI](docs/screenshots/zInstaller2_VCL_Installer.jpg)
 
+### LCL UI: Windows x64
+
 - Lazarus + FPC LCL installer (midnight): deep blue header, cyan primary action, and custom step list.
 
-![LCL installer midnight](docs/screenshots/zInstaller2_LCL_Installer_midnight.jpg)
+![LCL installer midnight Windows](docs/screenshots/zInstaller2_LCL_Installer_midnight_windows.jpg)
 
 - LCL installer (aurora): light blue-purple gradient header and white cards.
 
-![LCL installer aurora](docs/screenshots/zInstaller2_LCL_Installer_aurora.jpg)
+![LCL installer aurora Windows](docs/screenshots/zInstaller2_LCL_Installer_aurora_windows.jpg)
 
 - LCL installer (ember): warm paper background, wine/amber accents, and small radii.
 
-![LCL installer ember](docs/screenshots/zInstaller2_LCL_Installer_ember.jpg)
+![LCL installer ember Windows](docs/screenshots/zInstaller2_LCL_Installer_ember_windows.jpg)
 
 - LCL installer (cyber): near-black background, neon green highlights, and sharp panels.
 
-![LCL installer cyber](docs/screenshots/zInstaller2_LCL_Installer_cyber.jpg)
+![LCL installer cyber Windows](docs/screenshots/zInstaller2_LCL_Installer_cyber_windows.jpg)
 
 - Lazarus + FPC LCL Builder (midnight): build settings, encryption options, and four-theme switch.
 
-![LCL Builder midnight](docs/screenshots/zInstaller2_LCL_Builder_midnight.jpg)
+![LCL Builder midnight Windows](docs/screenshots/zInstaller2_LCL_Builder_midnight_windows.jpg)
 
 - LCL Builder (aurora).
 
-![LCL Builder aurora](docs/screenshots/zInstaller2_LCL_Builder_aurora.jpg)
+![LCL Builder aurora Windows](docs/screenshots/zInstaller2_LCL_Builder_aurora_windows.jpg)
 
 - LCL Builder (ember).
 
-![LCL Builder ember](docs/screenshots/zInstaller2_LCL_Builder_ember.jpg)
+![LCL Builder ember Windows](docs/screenshots/zInstaller2_LCL_Builder_ember_windows.jpg)
 
 - LCL Builder (cyber).
 
-![LCL Builder cyber](docs/screenshots/zInstaller2_LCL_Builder_cyber.jpg)
+![LCL Builder cyber Windows](docs/screenshots/zInstaller2_LCL_Builder_cyber_windows.jpg)
+
+### LCL UI: Linux x86_64
+
+- Lazarus + FPC LCL installer (midnight, Linux/GTK2).
+
+![LCL installer midnight Linux](docs/screenshots/zInstaller2_LCL_Installer_midnight_linux.jpg)
+
+- LCL installer (aurora, Linux/GTK2).
+
+![LCL installer aurora Linux](docs/screenshots/zInstaller2_LCL_Installer_aurora_linux.jpg)
+
+- LCL installer (ember, Linux/GTK2).
+
+![LCL installer ember Linux](docs/screenshots/zInstaller2_LCL_Installer_ember_linux.jpg)
+
+- LCL installer (cyber, Linux/GTK2).
+
+![LCL installer cyber Linux](docs/screenshots/zInstaller2_LCL_Installer_cyber_linux.jpg)
+
+- LCL Builder (midnight, Linux/GTK2).
+
+![LCL Builder midnight Linux](docs/screenshots/zInstaller2_LCL_Builder_midnight_linux.jpg)
+
+- LCL Builder (aurora, Linux/GTK2).
+
+![LCL Builder aurora Linux](docs/screenshots/zInstaller2_LCL_Builder_aurora_linux.jpg)
+
+- LCL Builder (ember, Linux/GTK2).
+
+![LCL Builder ember Linux](docs/screenshots/zInstaller2_LCL_Builder_ember_linux.jpg)
+
+- LCL Builder (cyber, Linux/GTK2).
+
+![LCL Builder cyber Linux](docs/screenshots/zInstaller2_LCL_Builder_cyber_linux.jpg)
 
 ## About the author
 

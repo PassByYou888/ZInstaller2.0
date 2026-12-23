@@ -17,7 +17,7 @@ ZInstaller2.0 是基于现代 **ZDB2.0** 块存储引擎重新设计的大数据
 - **双编译器共享核心**：`ZInstaller2.Core.pas` 与 `ZInstaller2.Packager.pas` 同时通过 Delphi 37 与 FPC 3.2.2 编译；Core / Packager 事件回调改为传统 `of object` 方法指针，兼容 FPC 与 Delphi。
 - **可视化打包工具**：VCL Builder 与 LCL Builder 均支持选择源目录、输出目录、软件名、默认安装目录、是否加密与安装密码；可在完成后把 LCL / FMX / VCL 安装器复制到输出目录。
 - **静默安装与自动化验证**：安装器支持 `--silent --config <conf> --dest <dir>`，打包工具支持 `--build --source <dir>`；LCL 界面还提供 `--ui-smoke`、`--auto-install`、`--auto-build` 便于桌面自动化验证；Delphi 自测 24 项、FPC 自测 26 项覆盖明文/加密打包、安装、MD5 对比、错误密码、坏 MD5、卸载脚本和静默安装。
-- **完整卸载脚本**：安装完成后在目标目录生成 UTF-8 无 BOM 的 `uninstall.bat`，删除已安装文件、清理空目录并自删除。
+- **完整卸载脚本**：安装完成后按平台生成 UTF-8 无 BOM 的卸载脚本——Windows 下为 `uninstall.bat`，Linux 下为 `#!/bin/sh` 的 `uninstall.sh`；脚本删除已安装文件、清理空目录并自删除。
 - **Pascal Make 工程**：仓库根目录提供 `pmmake.pms`，一条命令生成并构建 7 个工程（4 个 Delphi Win64 工程 + 3 个 Lazarus / FPC 工程）。
 
 ## 仓库结构
@@ -26,7 +26,7 @@ ZInstaller2.0 是基于现代 **ZDB2.0** 块存储引擎重新设计的大数据
 - `source/lcl/` — Lazarus + FPC 原生 LCL 主题引擎、自绘控件、LCL 安装器与 LCL Builder 源码
 - `tests/` — Delphi 与 FPC 两套命令行自测程序，验证打包与安装闭环
 - `third_party/ZDB2/` — 未修改的上游 ZDB2.0 依赖闭包（`src/`、`dep/`、许可与平台说明）
-- `docs/screenshots/` — Builder、FMX / VCL / LCL 安装器与 LCL Builder 真实界面截图（含 4 套 LCL 主题）
+- `docs/screenshots/` — Builder、FMX / VCL / LCL 安装器与 LCL Builder 真实界面截图（含 Windows 与 Linux 两个平台的 4 套 LCL 主题截图）
 - `LICENSES/` — 第三方许可全文
 - `pmmake.pms` — Pascal Make 工程与构建脚本
 - `LICENSE`、`THIRD_PARTY_NOTICES.md` — 根许可与第三方来源说明
@@ -41,14 +41,14 @@ flowchart LR
   C --> E[FMX / VCL / LCL 安装器]
   D --> E
   E --> F[目标安装目录]
-  E --> G[install.log 与 uninstall.bat]
+  E --> G[install.log 与 uninstall.bat / uninstall.sh]
 ```
 
 ## 快速开始
 
 ### 1. 环境与编译
 
-- 已验证工具链：Windows x64、Delphi 37（Win64 Release）、Lazarus 4.x + FPC 3.2.2（x86_64-win64）、Pascal Make（`pmmake.exe`）。
+- 已验证工具链：Windows x64（Delphi 37 Win64 Release、Lazarus 4.x + FPC 3.2.2 x86_64-win64、Pascal Make）；Linux x86_64（Lazarus 4.2 + FPC 3.2.2、GTK2，使用 `lazbuild` 直接构建 LCL 工程）。macOS 尚未验证。
 - 核心库、打包库、Builder、自测程序、FMX 安装器与 VCL 安装器通过 Delphi 编译；LCL 安装器、LCL Builder 与 FPC 自测程序通过 Lazarus / FPC 编译。FMX / VCL 界面依赖 Delphi 的 VCL/FMX 运行时，不走 FPC；需要 FPC 可编译的界面时使用 LCL 版本。
 - 编译前确认 `pmmake.exe` 在 `PATH` 中，或使用完整路径调用。
 
@@ -66,6 +66,8 @@ pmmake pmmake.pms --build --mode=Release
 - `bin/zInstaller2LCLBuildTool.exe` — Lazarus + FPC LCL 打包工具（4 套主题）
 - `bin/zInstaller2SelfTest.exe` — Delphi 24 项自测程序
 - `bin/zInstaller2FpcSelfTest.exe` — FPC 26 项自测程序
+
+Linux 下由 `lazbuild` 构建的对应产物不带 `.exe` 后缀，输出到 `bin/zInstaller2LCL`、`bin/zInstaller2LCLBuildTool` 与 `bin/zInstaller2FpcSelfTest`。
 
 ### 2. 打包
 
@@ -93,7 +95,7 @@ LCL Builder 的图形界面还支持启动参数 `--source <dir>`、`--output <d
 - 双击 `zInstaller2FMX.exe`、`zInstaller2VCL.exe` 或 `zInstaller2LCL.exe`。
 - 如果 `zInstall2.conf` 与安装器位于同一目录，启动时自动载入；也可以点击“浏览...”选择配置并选择目标安装目录。
 - 点击“开始安装”，进度条与日志会显示校验、解包与写入状态；安装中禁止关闭窗口。
-- 安装完成后在目标目录生成 `install.log` 和 `uninstall.bat`。
+- 安装完成后在目标目录生成 `install.log` 与平台对应的卸载脚本（Windows 为 `uninstall.bat`，Linux 为 `uninstall.sh`）。
 - LCL 安装器内置 4 套界面风格：`midnight`（流光夜幕）、`aurora`（极光晨光）、`ember`（琥珀暖纸）、`cyber`（赛博终端）；可在界面右侧风格区切换，或启动时指定 `--style=midnight|aurora|ember|cyber`。LCL 界面还支持 `--config <conf>`、`--dest <dir>`、`--ui-smoke`、`--auto-install`（窗口显示后自动开始安装，用于自动化截图与流程验证）。
 
 静默安装：
@@ -114,7 +116,7 @@ zInstaller2LCL.exe --silent --config <zInstall2.conf> --dest <install-dir> --log
 
 ### 4. 卸载
 
-进入目标安装目录运行 `uninstall.bat`。脚本会删除本次安装写入的文件、清理空目录，最后自删除；如需在 Windows“应用和功能”中显示卸载项，请由上层安装包或脚本自行写入注册表信息。
+进入目标安装目录运行卸载脚本：Windows 运行 `uninstall.bat`，Linux 运行 `sh uninstall.sh`。脚本会删除本次安装写入的文件、清理空目录，最后自删除；如需在 Windows“应用和功能”中显示卸载项，请由上层安装包或脚本自行写入注册表信息。
 
 ## 代码地图
 
@@ -162,31 +164,37 @@ md5=<md5-hex>
 
 ## 验证结果
 
-以下均为 Windows x64、Release 构建下的实测结果（Delphi 37 + Lazarus / FPC 3.2.2）：
+以下为实测结果（Release 构建）：
 
-- `pmmake pmmake.pms --build --mode=Release`：`projects=7 dproj=4 lpi=3 failed=0 warnings=0`，`builds=7 buildfailed=0`。
-- Delphi `zInstaller2SelfTest.exe`：24/24 PASS，覆盖明文打包/安装/目录树 MD5 对比、加密打包/安装/目录树对比、错误密码失败、坏 MD5 失败、卸载脚本执行与文件删除、FMX 静默安装 exit 0、VCL 静默安装 exit 0。
-- FPC `zInstaller2FpcSelfTest.exe`：26/26 PASS，覆盖明文/加密打包与安装、MD5 对比、中文文件名、错误密码失败、坏 MD5 失败、卸载脚本执行并删除文件。
-- LCL 端到端实跑：LCL Builder 静默打包 3 个加密包返回 0 并复制 LCL / FMX / VCL 安装器；LCL 安装器静默安装返回 0，安装后的 3 个文件与源文件 MD5 一致；LCL GUI `--auto-build` 与 `--auto-install` 通过后台线程完成打包/安装并退出正常。
-- `--ui-smoke`：FMX 安装器、VCL 安装器、VCL Builder、LCL 安装器、LCL Builder 共 5 个界面程序均以退出码 0 结束；8 张 LCL 主题截图（安装器 4 张 + Builder 4 张）已生成并人工目检。
-- 限制边界：未做长期稳定性压测、超大真实数据包压力测试、非 Windows 平台验证；LCL 界面仅验证 FPC 3.2.2 / Lazarus Windows x64；FMX / VCL 界面仍仅 Delphi 编译；未实现注册表卸载项与安装快捷方式。
+- **Windows x64（Delphi 37 + Lazarus 4.x / FPC 3.2.2）**
+  - `pmmake pmmake.pms --build --mode=Release`：`projects=7 dproj=4 lpi=3 failed=0 warnings=0`，`builds=7 buildfailed=0`。
+  - Delphi `zInstaller2SelfTest.exe`：24/24 PASS，覆盖明文打包/安装/目录树 MD5 对比、加密打包/安装/目录树对比、错误密码失败、坏 MD5 失败、卸载脚本执行与文件删除、FMX 静默安装 exit 0、VCL 静默安装 exit 0。
+  - FPC `zInstaller2FpcSelfTest.exe`：26/26 PASS，覆盖明文/加密打包与安装、MD5 对比、中文文件名、错误密码失败、坏 MD5 失败、`uninstall.bat` 执行并删除文件。
+  - LCL 端到端实跑：LCL Builder 命令行打包 3 个包返回 0 并复制 LCL / FMX / VCL 安装器；LCL 安装器静默安装返回 0，安装后的 3 个文件与源文件 MD5 一致；执行 `uninstall.bat` 返回 0 并清空安装目录；LCL 安装器与 LCL Builder 的 `--ui-smoke` 均退出 0。
+  - 8 张 Windows LCL 主题截图（安装器 4 张 + Builder 4 张）已由重新构建的 Windows 程序生成并人工目检。
+- **Linux x86_64（Lazarus 4.2 + FPC 3.2.2，GTK2，Xvfb 无头桌面）**
+  - 用 `lazbuild` 成功编译 `zInstaller2LCL`、`zInstaller2LCLBuildTool` 与 `zInstaller2FpcSelfTest`；FPC 自测 26/26 PASS（含中文文件名与 `uninstall.sh` 执行）。
+  - LCL Builder 命令行打包 3 个包返回 0，并把 Linux LCL 安装器复制到输出目录；LCL 安装器静默安装返回 0，生成 `install.log` 与 `uninstall.sh`；执行 `sh uninstall.sh` 返回 0 并清空安装目录。
+  - `--ui-smoke` 两个 LCL 界面程序均退出 0；`--auto-build` 与 `--auto-install` 在 Xvfb 下通过后台线程完成打包/安装，文件结果已核对。
+  - 8 张 Linux LCL 主题截图（安装器 4 张 + Builder 4 张）已在 Xvfb 下生成并人工目检。
+- **限制边界**：macOS 未验证，当前没有可用的 macOS 实机或虚拟机环境，因此没有 macOS 实跑截图；LCL 界面仅验证 Windows x64 与 Linux x86_64；FMX / VCL 界面仅 Delphi Windows 编译，Linux 下未构建；未做长期稳定性压测、超大真实数据包压力测试、注册表卸载项与安装快捷方式。
 
 ## 授权与法律风险自评清单（使用前必读）
 
 - **GPLv3 分发义务**：本项目以 GPL-3.0-or-later 分发，并内嵌 GPL-3.0-or-later 的 ZDB2.0 依赖闭包。分发源码或二进制时，须保留 `LICENSE`、`THIRD_PARTY_NOTICES.md`、`LICENSES/` 以及 `third_party/ZDB2/` 中的版权与许可文本，并按 GPLv3 提供对应源码。闭源商业集成前必须自行确认 GPL 兼容性与义务，不能把衍生作品改为闭源专有许可。
 - **第三方组件许可**：`third_party/ZDB2/dep/` 中包含 JsonDataObjects（MIT）、Blowfish 实现（Apache-2.0）、历史汇编 MD5 辅助目标文件（LGPL-3.0-or-later，本项目选择 LGPL-3.0-or-later 以兼容 GPLv3）；全文见 `LICENSES/`。本项目未修改这些上游文件。
 - **加密与导出风险**：存在 AES 等密码学算法使用；算法专利、出口管制与合规风险由使用者自行评估。已知加密包密码会写入 `zInstall2.conf` 供安装器读取，安全性依赖分发渠道保护，不适用于需要服务器侧密钥管理的场景。
-- **无担保与未实测范围**：软件按“现状”提供，不附带任何明示或暗示担保；仅在 Windows x64、Delphi 37 与 Lazarus / FPC 3.2.2 环境完成编译与自测，其他平台、其他编译器与长时间大压力场景未验证。
+- **无担保与未实测范围**：软件按“现状”提供，不附带任何明示或暗示担保；仅在 Windows x64（Delphi 37、Lazarus / FPC 3.2.2）与 Linux x86_64（Lazarus 4.2 / FPC 3.2.2）环境完成编译与自测，macOS、其他编译器与长时间大压力场景未验证。
 - **四步快速自评**：一、是否能接受 GPL-3.0-or-later 的源码开放义务；二、是否能随分发附带本仓库许可与第三方声明；三、是否接受密码写入离线配置与密码学合规风险；四、是否在目标环境完成编译与安装回归测试。
 - 本清单不是法律意见，不构成权利无瑕疵担保；有商业或合规疑问时请咨询专业法律顾问。
 
 ## 项目依赖关系
 
-- **构建依赖**：Pascal Make（`pmmake.exe`）用于生成工程；Delphi 37（Win64 Release）用于构建 FMX / VCL 界面与 Delphi 自测；Lazarus + FPC 3.2.2（x86_64-win64）用于构建 LCL 界面与 FPC 自测。
-- **运行依赖**：Windows x64；FMX 安装器依赖 FMX 运行时，VCL 安装器与 Builder 依赖 VCL 运行时，LCL 安装器与 LCL Builder 依赖 LCL 运行时；均链接进可执行文件，不依赖项目外附带 DLL。
+- **构建依赖**：Pascal Make（`pmmake.exe`）用于生成工程；Delphi 37（Win64 Release）用于构建 FMX / VCL 界面与 Delphi 自测；Lazarus 4.x + FPC 3.2.2 用于在 Windows 与 Linux 上构建 LCL 界面与 FPC 自测（Linux 下直接使用 `lazbuild` 构建 `.lpi`）。
+- **运行依赖**：Windows x64 下，FMX 安装器依赖 FMX 运行时，VCL 安装器与 Builder 依赖 VCL 运行时，LCL 安装器与 LCL Builder 依赖 LCL 运行时，均链接进可执行文件；Linux x86_64 下，LCL 安装器与 LCL Builder 依赖系统 GTK2 运行库。
 - **核心库依赖**：[ZDB2.0](https://github.com/PassByYou888/ZDB2.0)（GPL-3.0-or-later），本仓库把它放在 `third_party/ZDB2/` 作为自包含依赖闭包。
 - **相关项目**：[zInstaller](https://github.com/PassByYou888/zInstaller)（2021 旧版，已由本项目替代）、[ZDB2.0](https://github.com/PassByYou888/ZDB2.0)。
-- **环境要求**：Windows x64；其他平台未验证。
+- **环境要求**：Windows x64（Delphi + Lazarus / FPC）、Linux x86_64（Lazarus / FPC + GTK2）；macOS 未验证。
 
 ## 技术体系构成
 
@@ -198,8 +206,8 @@ md5=<md5-hex>
 ## 代码量统计
 
 - 自有 Pascal 代码文件：16 个（`source/` 14 个 + `tests/` 2 个）
-- 物理行：6,873 行
-- 代码行（非空、非纯注释）：6,198 行
+- 物理行：6,989 行
+- 代码行（非空、非纯注释）：6,290 行
 - 语言构成：Object Pascal 100%
 - 统计口径：仅统计 `source/` 与 `tests/` 下的 `.pas`/`.dpr`/`.lpr` 自有源码，不统计 `third_party/`、工程文件、截图与二进制。
 
@@ -207,13 +215,17 @@ md5=<md5-hex>
 
 > 说明：本仓库代码不一定是全部由 AI 生成，很多可能由人工编写；以下仅为“如果本项目全部代码由 AI 从零重新生成”的假设性估算，不代表实际发生费用。价格按 2026 年 12 月 API 标价（1 美元 ≈ 7.1 元人民币）；假设白天工作（不使用夜间空闲折扣），按平均每个项目会失败 3 次以上保守计算（1 次成功 + 3 次失败重试，共 4 次尝试），每轮尝试按源码 token 的输入 5 倍、输出 2 倍计算，不含缓存与 Batch 折扣。
 
-- 源码规模：约 61,700 tokens（按 3.34 字符/token 抽样换算）
-- 假设 token 消耗：输入约 1,234,000 tokens、输出约 493,600 tokens
-- DeepSeek（deepseek-v4-pro 白天价）：约 ¥24.4（$3.44）
-- Claude（Claude Sonnet 5.5/5.6）：约 ¥52.6（$7.41）
-- GPT（GPT-6.2 Sol）：约 ¥52.6（$7.41）
+- 源码规模：约 62,700 tokens（按 3.34 字符/token 抽样换算）
+- 假设 token 消耗：输入约 1,255,000 tokens、输出约 502,000 tokens
+- DeepSeek（deepseek-v4-pro 白天价）：约 ¥24.8（$3.49）
+- Claude（Claude Sonnet 5.5/5.6）：约 ¥53.5（$7.53）
+- GPT（GPT-6.2 Sol）：约 ¥53.5（$7.53）
 
 ## 界面截图
+
+以下截图按平台分组；LCL 安装器与 LCL Builder 在 Windows 与 Linux 上各提供 4 套主题截图。
+
+### Delphi 界面（Windows）
 
 - 打包工具 ZInstaller2 Builder：选择源目录、输出目录、软件名、默认安装目录，支持加密打包并复制安装器到输出目录。
 
@@ -227,37 +239,73 @@ md5=<md5-hex>
 
 ![ZInstaller2 VCL 安装器界面](docs/screenshots/zInstaller2_VCL_Installer.jpg)
 
+### LCL 界面：Windows x64
+
 - Lazarus + FPC LCL 安装器（流光夜幕 `midnight`）：深蓝标题区、青色主按钮与自绘步骤列表。
 
-![LCL 安装器 流光夜幕](docs/screenshots/zInstaller2_LCL_Installer_midnight.jpg)
+![LCL 安装器 流光夜幕 Windows](docs/screenshots/zInstaller2_LCL_Installer_midnight_windows.jpg)
 
 - LCL 安装器（极光晨光 `aurora`）：浅色蓝紫渐变头部与白色卡片。
 
-![LCL 安装器 极光晨光](docs/screenshots/zInstaller2_LCL_Installer_aurora.jpg)
+![LCL 安装器 极光晨光 Windows](docs/screenshots/zInstaller2_LCL_Installer_aurora_windows.jpg)
 
 - LCL 安装器（琥珀暖纸 `ember`）：暖纸底色、酒红与琥珀点缀、小圆角。
 
-![LCL 安装器 琥珀暖纸](docs/screenshots/zInstaller2_LCL_Installer_ember.jpg)
+![LCL 安装器 琥珀暖纸 Windows](docs/screenshots/zInstaller2_LCL_Installer_ember_windows.jpg)
 
 - LCL 安装器（赛博终端 `cyber`）：近黑底色、荧光绿高亮与尖角面板。
 
-![LCL 安装器 赛博终端](docs/screenshots/zInstaller2_LCL_Installer_cyber.jpg)
+![LCL 安装器 赛博终端 Windows](docs/screenshots/zInstaller2_LCL_Installer_cyber_windows.jpg)
 
 - Lazarus + FPC LCL Builder（流光夜幕 `midnight`）：打包配置、加密选项与 4 主题切换。
 
-![LCL Builder 流光夜幕](docs/screenshots/zInstaller2_LCL_Builder_midnight.jpg)
+![LCL Builder 流光夜幕 Windows](docs/screenshots/zInstaller2_LCL_Builder_midnight_windows.jpg)
 
 - LCL Builder（极光晨光 `aurora`）。
 
-![LCL Builder 极光晨光](docs/screenshots/zInstaller2_LCL_Builder_aurora.jpg)
+![LCL Builder 极光晨光 Windows](docs/screenshots/zInstaller2_LCL_Builder_aurora_windows.jpg)
 
 - LCL Builder（琥珀暖纸 `ember`）。
 
-![LCL Builder 琥珀暖纸](docs/screenshots/zInstaller2_LCL_Builder_ember.jpg)
+![LCL Builder 琥珀暖纸 Windows](docs/screenshots/zInstaller2_LCL_Builder_ember_windows.jpg)
 
 - LCL Builder（赛博终端 `cyber`）。
 
-![LCL Builder 赛博终端](docs/screenshots/zInstaller2_LCL_Builder_cyber.jpg)
+![LCL Builder 赛博终端 Windows](docs/screenshots/zInstaller2_LCL_Builder_cyber_windows.jpg)
+
+### LCL 界面：Linux x86_64
+
+- Lazarus + FPC LCL 安装器（流光夜幕 `midnight`，Linux/GTK2）。
+
+![LCL 安装器 流光夜幕 Linux](docs/screenshots/zInstaller2_LCL_Installer_midnight_linux.jpg)
+
+- LCL 安装器（极光晨光 `aurora`，Linux/GTK2）。
+
+![LCL 安装器 极光晨光 Linux](docs/screenshots/zInstaller2_LCL_Installer_aurora_linux.jpg)
+
+- LCL 安装器（琥珀暖纸 `ember`，Linux/GTK2）。
+
+![LCL 安装器 琥珀暖纸 Linux](docs/screenshots/zInstaller2_LCL_Installer_ember_linux.jpg)
+
+- LCL 安装器（赛博终端 `cyber`，Linux/GTK2）。
+
+![LCL 安装器 赛博终端 Linux](docs/screenshots/zInstaller2_LCL_Installer_cyber_linux.jpg)
+
+- LCL Builder（流光夜幕 `midnight`，Linux/GTK2）。
+
+![LCL Builder 流光夜幕 Linux](docs/screenshots/zInstaller2_LCL_Builder_midnight_linux.jpg)
+
+- LCL Builder（极光晨光 `aurora`，Linux/GTK2）。
+
+![LCL Builder 极光晨光 Linux](docs/screenshots/zInstaller2_LCL_Builder_aurora_linux.jpg)
+
+- LCL Builder（琥珀暖纸 `ember`，Linux/GTK2）。
+
+![LCL Builder 琥珀暖纸 Linux](docs/screenshots/zInstaller2_LCL_Builder_ember_linux.jpg)
+
+- LCL Builder（赛博终端 `cyber`，Linux/GTK2）。
+
+![LCL Builder 赛博终端 Linux](docs/screenshots/zInstaller2_LCL_Builder_cyber_linux.jpg)
 
 ## 关于作者
 
