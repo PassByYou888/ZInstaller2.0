@@ -1,221 +1,389 @@
 object InstallerLclForm: TInstallerLclForm
-  Left = 956
-  Height = 700
-  Top = 640
+  Left = 0
+  Top = 0
   Width = 1040
+  Height = 720
   Caption = 'ZInstaller2.0 - Modern Installer'
-  ClientHeight = 700
   ClientWidth = 1040
+  ClientHeight = 720
+  Color = 2365972
+  BorderIcons = [biSystemMenu, biMinimize]
+  BorderStyle = bsSingle
+  Position = poScreenCenter
+  KeyPreview = True
+  DoubleBuffered = True
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  Font.Color = 15921130
+  OnCloseQuery = HandleCloseQuery
   LCLVersion = '4.8.0.0'
-  object btnStart: TButton
-    Left = 956
-    Height = 42
-    Top = 640
-    Width = 80
-    Anchors = [akTop]
-    Caption = 'Close'
-    Font.Name = 'btnClose'
-    ParentFont = False
+  object PnlHeader: TPanel
+    Left = 0
+    Height = 104
+    Top = 0
+    Width = 1040
+    ClientHeight = 104
+    ClientWidth = 1040
+    BevelOuter = bvNone
+    Caption = ''
+    Color = 3351067
+    ParentColor = False
     TabOrder = 0
+    object LblTitle: TLabel
+      Left = 36
+      Height = 40
+      Top = 14
+      Width = 620
+      AutoSize = False
+      Caption = 'ZInstaller 2.0'
+      Font.Height = -32
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      Font.Color = 15921130
+      ParentFont = False
+      Transparent = True
+    end
+    object LblSubtitle: TLabel
+      Left = 38
+      Height = 26
+      Top = 58
+      Width = 720
+      AutoSize = False
+      Caption = 'Modern ZDB2 package installer  ·  Lazarus + FPC / LCL native interface'
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      Font.Color = 12103588
+      ParentFont = False
+      Transparent = True
+    end
+    object LblStyle: TLabel
+      Left = 804
+      Height = 20
+      Top = 12
+      Width = 200
+      AutoSize = False
+      Caption = 'INTERFACE STYLE'
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      Font.Color = 12103588
+      ParentFont = False
+      Transparent = True
+    end
+    object CboStyle: TComboBox
+      Left = 824
+      Height = 30
+      Top = 38
+      Width = 180
+      Style = csDropDownList
+      ItemHeight = 21
+      TabOrder = 0
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      Font.Color = 15921130
+      ParentFont = False
+      Items.Strings = (
+        'Midnight / 流光夜幕'
+        'Aurora / 极光晨光'
+        'Ember / 琥珀暖纸'
+        'Cyber / 赛博终端'
+      )
+      ItemIndex = 0
+      OnChange = HandleStyleChange
+    end
   end
-  object Button1: TButton
-    Left = 536
-    Height = 25
-    Top = 164
-    Width = 75
-    Caption = 'Browse...'
+  object LblConfigTitle: TLabel
+    Left = 32
+    Height = 24
+    Top = 112
+    Width = 500
+    AutoSize = False
+    Caption = 'INSTALL CONFIGURATION'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    Font.Color = 16765286
+    ParentFont = False
+  end
+  object LblConfigHint: TLabel
+    Left = 32
+    Height = 22
+    Top = 142
+    Width = 520
+    AutoSize = False
+    Caption = 'Configuration file  ·  zInstall2.conf'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 12103588
+    ParentFont = False
+  end
+  object EdtConfig: TEdit
+    Left = 32
+    Height = 32
+    Top = 168
+    Width = 496
     TabOrder = 1
+    Text = ''
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Button2: TButton
+  object BtnBrowseConf: TButton
     Left = 536
-    Height = 25
-    Top = 234
-    Width = 75
-    Caption = 'Button2'
+    Height = 32
+    Top = 168
+    Width = 104
+    Caption = 'Browse...'
     TabOrder = 2
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
+    OnClick = HandleBtnBrowseConf
   end
-  object Button3: TButton
-    Left = 536
-    Height = 25
-    Top = 234
-    Width = 75
-    Caption = 'Button3'
+  object LblDestHint: TLabel
+    Left = 32
+    Height = 22
+    Top = 210
+    Width = 520
+    AutoSize = False
+    Caption = 'Destination folder  ·  where files will be installed'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 12103588
+    ParentFont = False
+  end
+  object EdtDest: TEdit
+    Left = 32
+    Height = 32
+    Top = 236
+    Width = 496
     TabOrder = 3
+    Text = ''
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Edit1: TEdit
-    Left = 32
-    Height = 25
-    Top = 164
-    Width = 80
+  object BtnBrowseDest: TButton
+    Left = 536
+    Height = 32
+    Top = 236
+    Width = 104
+    Caption = 'Browse...'
     TabOrder = 4
-    Text = 'Edit1'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
+    OnClick = HandleBtnBrowseDest
   end
-  object Edit2: TEdit
+  object LblStatus: TLabel
     Left = 32
-    Height = 25
-    Top = 234
-    Width = 80
-    TabOrder = 5
-    Text = 'Edit2'
+    Height = 26
+    Top = 282
+    Width = 400
+    AutoSize = False
+    Caption = 'Waiting for configuration...'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object ComboBox1: TComboBox
-    Left = 860
-    Height = 25
-    Top = 24
-    Width = 100
-    ItemHeight = 17
-    TabOrder = 6
-    Text = 'ComboBox1'
-  end
-  object Label1: TLabel
-    Left = 36
-    Height = 17
-    Top = 18
-    Width = 38
-    Caption = 'Label1'
-  end
-  object Label2: TLabel
-    Left = 38
-    Height = 17
-    Top = 56
-    Width = 38
-    Caption = 'Label2'
-  end
-  object Label3: TLabel
-    Left = 820
-    Height = 17
-    Top = 28
-    Width = 38
-    Caption = 'Label3'
-  end
-  object Label4: TLabel
-    Left = 32
-    Height = 17
-    Top = 112
-    Width = 38
-    Caption = 'Label4'
-  end
-  object Label5: TLabel
-    Left = 32
-    Height = 17
-    Top = 140
-    Width = 38
-    Caption = 'Label5'
-  end
-  object Label6: TLabel
-    Left = 32
-    Height = 17
-    Top = 212
-    Width = 38
-    Caption = 'Label6'
-  end
-  object Label7: TLabel
-    Left = 32
-    Height = 17
-    Top = 286
-    Width = 38
-    Caption = 'Label7'
-  end
-  object Label8: TLabel
+  object LblReady: TLabel
     Left = 440
-    Height = 17
-    Top = 286
-    Width = 38
-    Caption = 'Label8'
+    Height = 26
+    Top = 282
+    Width = 200
+    AutoSize = False
+    Alignment = taRightJustify
+    Caption = 'Ready'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    Font.Color = 12103588
+    ParentFont = False
   end
-  object Label9: TLabel
-    Left = 680
-    Height = 17
+  object LblFlowTitle: TLabel
+    Left = 688
+    Height = 26
     Top = 112
-    Width = 38
-    Caption = 'Label9'
+    Width = 308
+    AutoSize = False
+    Caption = 'INSTALL FLOW'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    Font.Color = 16765286
+    ParentFont = False
   end
-  object Label10: TLabel
-    Left = 696
-    Height = 17
-    Top = 152
-    Width = 45
-    Caption = 'Label10'
+  object LblStep1: TLabel
+    Left = 688
+    Height = 24
+    Top = 148
+    Width = 308
+    AutoSize = False
+    Caption = '1   Load configuration'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Label11: TLabel
-    Left = 696
-    Height = 17
-    Top = 188
-    Width = 45
-    Caption = 'Label11'
+  object LblStep2: TLabel
+    Left = 688
+    Height = 24
+    Top = 178
+    Width = 308
+    AutoSize = False
+    Caption = '2   Verify packages and MD5'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Label12: TLabel
-    Left = 696
-    Height = 17
-    Top = 224
-    Width = 45
-    Caption = 'Label12'
+  object LblStep3: TLabel
+    Left = 688
+    Height = 24
+    Top = 208
+    Width = 308
+    AutoSize = False
+    Caption = '3   Extract and install files'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Label13: TLabel
-    Left = 696
-    Height = 17
-    Top = 260
-    Width = 45
-    Caption = 'Label13'
+  object LblStep4: TLabel
+    Left = 688
+    Height = 24
+    Top = 238
+    Width = 308
+    AutoSize = False
+    Caption = '4   Finish and write uninstall script'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Label14: TLabel
+  object LblProgressTitle: TLabel
     Left = 32
-    Height = 17
-    Top = 336
-    Width = 45
-    Caption = 'Label14'
+    Height = 24
+    Top = 324
+    Width = 440
+    AutoSize = False
+    Caption = 'INSTALL PROGRESS'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Label15: TLabel
-    Left = 575
-    Height = 17
-    Top = 336
-    Width = 45
-    Caption = 'Label15'
+  object LblPercent: TLabel
+    Left = 520
+    Height = 24
+    Top = 324
+    Width = 116
+    AutoSize = False
+    Alignment = taRightJustify
+    Caption = '0%'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    Font.Color = 16765286
+    ParentFont = False
   end
-  object Label16: TLabel
+  object PrgInstall: TProgressBar
     Left = 32
-    Height = 17
-    Top = 408
-    Width = 45
-    Caption = 'Label16'
+    Height = 22
+    Top = 354
+    Width = 604
+    Min = 0
+    Max = 100
+    Position = 0
+    TabOrder = 5
   end
-  object Label17: TLabel
-    Left = 696
-    Height = 17
-    Top = 320
-    Width = 45
-    Caption = 'Label17'
-  end
-  object Label18: TLabel
-    Left = 696
-    Height = 17
-    Top = 448
-    Width = 45
-    Caption = 'Label18'
-  end
-  object Memo1: TMemo
+  object LblLogTitle: TLabel
     Left = 32
-    Height = 90
-    Top = 432
-    Width = 150
-    Lines.Strings = (
-      'Memo1'
-    )
+    Height = 24
+    Top = 392
+    Width = 400
+    AutoSize = False
+    Caption = 'LIVE INSTALL LOG  ·  UTF-8'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    Font.Color = 15921130
+    ParentFont = False
+  end
+  object MemoLog: TMemo
+    Left = 32
+    Height = 240
+    Top = 422
+    Width = 604
+    TabOrder = 6
+    ReadOnly = True
+    ScrollBars = ssAutoBoth
+    WordWrap = False
+    Color = 1708815
+    Font.Height = -16
+    Font.Name = 'Consolas'
+    Font.Color = 15262425
+    ParentFont = False
+  end
+  object LblFlowHint: TLabel
+    Left = 688
+    Height = 120
+    Top = 316
+    Width = 308
+    AutoSize = False
+    Caption = 'Waiting for a configuration file. Load zInstall2.conf or use --config.'
+    WordWrap = True
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 12103588
+    ParentFont = False
+  end
+  object LblThemeHint: TLabel
+    Left = 688
+    Height = 120
+    Top = 452
+    Width = 308
+    AutoSize = False
+    Caption = 'Four built-in themes: Midnight, Aurora, Ember and Cyber. Switch style at any time before installing.'
+    WordWrap = True
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 12103588
+    ParentFont = False
+  end
+  object BtnStart: TButton
+    Left = 720
+    Height = 44
+    Top = 656
+    Width = 190
+    Anchors = [akRight, akBottom]
+    Caption = 'Start Installation'
     TabOrder = 7
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    ParentFont = False
+    OnClick = HandleBtnStart
   end
-  object ProgressBar1: TProgressBar
-    Left = 32
-    Height = 20
-    Top = 364
-    Width = 100
+  object BtnClose: TButton
+    Left = 924
+    Height = 44
+    Top = 656
+    Width = 84
+    Anchors = [akRight, akBottom]
+    Caption = 'Close'
     TabOrder = 8
-  end
-  object Panel1: TPanel
-    Left = 912
-    Height = 50
-    Top = 72
-    Width = 170
-    Caption = 'Panel1'
-    TabOrder = 9
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    ParentFont = False
+    OnClick = HandleBtnClose
   end
 end

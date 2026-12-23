@@ -66,34 +66,41 @@ type
   end;
 
   TInstallerLclForm = class(TForm)
-    btnStart: TButton;
-    Button1: TButton;
-    Button2: TButton;
-    Button3: TButton;
-    Edit1: TEdit;
-    Edit2: TEdit;
-    ComboBox1: TComboBox;
-    Label1: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    Label4: TLabel;
-    Label5: TLabel;
-    Label6: TLabel;
-    Label7: TLabel;
-    Label8: TLabel;
-    Label9: TLabel;
-    Label10: TLabel;
-    Label11: TLabel;
-    Label12: TLabel;
-    Label13: TLabel;
-    Label14: TLabel;
-    Label15: TLabel;
-    Label16: TLabel;
-    Label17: TLabel;
-    Label18: TLabel;
-    Memo1: TMemo;
-    ProgressBar1: TProgressBar;
-    Panel1: TPanel;
+  published
+    PnlHeader: TPanel;
+    LblTitle: TLabel;
+    LblSubtitle: TLabel;
+    LblStyle: TLabel;
+    CboStyle: TComboBox;
+    LblConfigTitle: TLabel;
+    LblConfigHint: TLabel;
+    EdtConfig: TEdit;
+    BtnBrowseConf: TButton;
+    LblDestHint: TLabel;
+    EdtDest: TEdit;
+    BtnBrowseDest: TButton;
+    LblStatus: TLabel;
+    LblReady: TLabel;
+    LblFlowTitle: TLabel;
+    LblStep1: TLabel;
+    LblStep2: TLabel;
+    LblStep3: TLabel;
+    LblStep4: TLabel;
+    LblProgressTitle: TLabel;
+    LblPercent: TLabel;
+    PrgInstall: TProgressBar;
+    LblLogTitle: TLabel;
+    MemoLog: TMemo;
+    LblFlowHint: TLabel;
+    LblThemeHint: TLabel;
+    BtnStart: TButton;
+    BtnClose: TButton;
+    procedure HandleStyleChange(Sender: TObject);
+    procedure HandleBtnBrowseConf(Sender: TObject);
+    procedure HandleBtnBrowseDest(Sender: TObject);
+    procedure HandleBtnStart(Sender: TObject);
+    procedure HandleBtnClose(Sender: TObject);
+    procedure HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
   private
     FStyleKind: TStyleKind;
     FStyle: TStylePalette;
@@ -105,7 +112,6 @@ type
     FCompleted: Boolean;
     FWorker: TInstallWorker;
     FSmokeTimer, FAutoTimer: TTimer;
-    procedure ConfigureView;
     procedure ApplyTheme(AKind: TStyleKind);
     procedure UpdateInfo;
     procedure SetBusy(ABusy: Boolean);
@@ -115,19 +121,12 @@ type
     procedure FinishInstall(AOk: Boolean; const ARes: TZInstallerInstallResult);
     procedure AppendLogLine(const AText: string);
     procedure UpdateProgressView(const AState: string; APercent: Integer);
-    procedure HandleStyleChange(Sender: TObject);
-    procedure HandleBtnBrowseConf(Sender: TObject);
-    procedure HandleBtnBrowseDest(Sender: TObject);
-    procedure HandleBtnStart(Sender: TObject);
-    procedure HandleBtnClose(Sender: TObject);
-    procedure HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure HandleSmokeTimer(Sender: TObject);
     procedure HandleAutoTimer(Sender: TObject);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
   end;
-
 function StyleById(const Id: string; out Kind: TStyleKind): Boolean;
 function StyleByIdNullable(const Id: string; defaultKind: TStyleKind): TStyleKind;
 function PaletteFor(Kind: TStyleKind): TStylePalette;
@@ -313,8 +312,6 @@ begin
   FWorker := nil;
   FThemeGuard := False;
 
-  ConfigureView;
-  OnCloseQuery := HandleCloseQuery;
 
   if GetSwitchValue('style', StyleId) then
     FStyleKind := StyleByIdNullable(StyleId, FStyleKind);
@@ -330,7 +327,7 @@ begin
   if GetSwitchValue('config', Cfg) then
     LoadConfig(Cfg);
   if GetSwitchValue('dest', Dest) then
-    Edit2.Text := Dest;
+    EdtDest.Text := Dest;
 
   FAutoTimer := TTimer.Create(Self);
   FAutoTimer.Interval := 500;
@@ -351,231 +348,7 @@ begin
   inherited Destroy;
 end;
 
-procedure TInstallerLclForm.ConfigureView;
-const
-  Labels: array[0..17] of string = (
-    'ZInstaller 2.0',
-    'Modern ZDB2 package installer  ·  Lazarus + FPC / LCL native interface',
-    'INTERFACE STYLE',
-    'INSTALL CONFIGURATION',
-    'Configuration file  ·  zInstall2.conf',
-    'Destination folder  ·  where files will be installed',
-    'Waiting for configuration...',
-    'Ready',
-    'INSTALL PROGRESS',
-    '0%',
-    'LIVE INSTALL LOG  ·  UTF-8',
-    'INSTALL FLOW',
-    '1   Load configuration',
-    '2   Verify packages and MD5',
-    '3   Extract and install files',
-    '4   Finish and write uninstall script',
-    'Waiting for a configuration file. Load zInstall2.conf or use --config.',
-    'Four built-in themes: Midnight, Aurora, Ember and Cyber. Switch style at any time before installing.');
-var
-  I: Integer;
-begin
-  Caption := 'ZInstaller2.0 - Modern Installer';
-  BorderStyle := bsSingle;
-  BorderIcons := [biSystemMenu, biMinimize];
-  Position := poScreenCenter;
-  KeyPreview := True;
-  Font.Name := 'Segoe UI';
-  Font.Size := 10;
-  DoubleBuffered := True;
-
-  Panel1.SendToBack;
-  Panel1.SetBounds(0, 0, 1040, 98);
-  Panel1.BevelOuter := bvNone;
-  Panel1.Caption := '';
-
-  Label1.SetBounds(36, 16, 620, 42);
-  Label1.Caption := Labels[0];
-  Label1.Font.Name := 'Segoe UI';
-  Label1.Font.Size := 24;
-  Label1.Font.Style := [fsBold];
-  Label1.Transparent := True;
-
-  Label2.SetBounds(38, 60, 780, 24);
-  Label2.Caption := Labels[1];
-  Label2.Font.Name := 'Segoe UI';
-  Label2.Font.Size := 11;
-  Label2.Transparent := True;
-
-  Label3.SetBounds(820, 12, 180, 18);
-  Label3.Caption := Labels[2];
-  Label3.Font.Name := 'Segoe UI';
-  Label3.Font.Size := 9;
-  Label3.Font.Style := [fsBold];
-  Label3.Transparent := True;
-
-  ComboBox1.SetBounds(840, 34, 170, 28);
-  ComboBox1.Style := csDropDownList;
-  ComboBox1.Font.Name := 'Segoe UI';
-  ComboBox1.Font.Size := 10;
-  ComboBox1.Items.Clear;
-  ComboBox1.Items.Add('Midnight / 流光夜幕');
-  ComboBox1.Items.Add('Aurora / 极光晨光');
-  ComboBox1.Items.Add('Ember / 琥珀暖纸');
-  ComboBox1.Items.Add('Cyber / 赛博终端');
-  ComboBox1.ItemIndex := 0;
-  ComboBox1.OnChange := HandleStyleChange;
-  ComboBox1.Enabled := True;
-
-  Label4.SetBounds(32, 112, 500, 20);
-  Label4.Caption := Labels[3];
-  Label4.Font.Name := 'Segoe UI';
-  Label4.Font.Size := 12;
-  Label4.Font.Style := [fsBold];
-
-  Label5.SetBounds(32, 140, 520, 20);
-  Label5.Caption := Labels[4];
-  Label5.Font.Name := 'Segoe UI';
-  Label5.Font.Size := 10;
-
-  Edit1.SetBounds(32, 164, 496, 30);
-  Edit1.Text := '';
-  Edit1.Font.Name := 'Segoe UI';
-  Edit1.Font.Size := 11;
-
-  Button1.SetBounds(536, 164, 104, 30);
-  Button1.Caption := 'Browse...';
-  Button1.ParentFont := False;
-  Button1.Font.Name := 'Segoe UI';
-  Button1.Font.Size := 10;
-  Button1.OnClick := HandleBtnBrowseConf;
-
-  Label6.SetBounds(32, 212, 520, 20);
-  Label6.Caption := Labels[5];
-  Label6.Font.Name := 'Segoe UI';
-  Label6.Font.Size := 10;
-
-  Edit2.SetBounds(32, 234, 496, 30);
-  Edit2.Text := '';
-  Edit2.Font.Name := 'Segoe UI';
-  Edit2.Font.Size := 11;
-
-  Button2.SetBounds(536, 234, 104, 30);
-  Button2.Caption := 'Browse...';
-  Button2.ParentFont := False;
-  Button2.Font.Name := 'Segoe UI';
-  Button2.Font.Size := 10;
-  Button2.OnClick := HandleBtnBrowseDest;
-
-  Label7.SetBounds(32, 286, 390, 22);
-  Label7.Caption := Labels[6];
-  Label7.Font.Name := 'Segoe UI';
-  Label7.Font.Size := 10;
-  Label7.Font.Style := [fsBold];
-
-  Label8.SetBounds(432, 286, 200, 22);
-  Label8.Caption := Labels[7];
-  Label8.Alignment := taRightJustify;
-  Label8.Font.Name := 'Segoe UI';
-  Label8.Font.Size := 10;
-  Label8.Font.Style := [fsBold];
-
-  Label9.SetBounds(680, 112, 300, 20);
-  Label9.Caption := Labels[11];
-  Label9.Font.Name := 'Segoe UI';
-  Label9.Font.Size := 11;
-  Label9.Font.Style := [fsBold];
-
-  Label10.SetBounds(696, 152, 290, 22);
-  Label10.Caption := Labels[12];
-  Label10.Font.Name := 'Segoe UI';
-  Label10.Font.Size := 10;
-  Label10.Font.Style := [fsBold];
-
-  Label11.SetBounds(696, 188, 290, 22);
-  Label11.Caption := Labels[13];
-  Label11.Font.Name := 'Segoe UI';
-  Label11.Font.Size := 10;
-
-  Label12.SetBounds(696, 224, 290, 22);
-  Label12.Caption := Labels[14];
-  Label12.Font.Name := 'Segoe UI';
-  Label12.Font.Size := 10;
-
-  Label13.SetBounds(696, 260, 290, 22);
-  Label13.Caption := Labels[15];
-  Label13.Font.Name := 'Segoe UI';
-  Label13.Font.Size := 10;
-
-  Label14.SetBounds(32, 336, 420, 20);
-  Label14.Caption := Labels[8];
-  Label14.Font.Name := 'Segoe UI';
-  Label14.Font.Size := 11;
-  Label14.Font.Style := [fsBold];
-
-  Label15.SetBounds(532, 336, 100, 20);
-  Label15.Caption := Labels[9];
-  Label15.Alignment := taRightJustify;
-  Label15.Font.Name := 'Segoe UI';
-  Label15.Font.Size := 11;
-  Label15.Font.Style := [fsBold];
-
-  ProgressBar1.SetBounds(32, 364, 604, 22);
-  ProgressBar1.Min := 0;
-  ProgressBar1.Max := 100;
-  ProgressBar1.Position := 0;
-
-  Label16.SetBounds(32, 408, 300, 20);
-  Label16.Caption := Labels[10];
-  Label16.Font.Name := 'Segoe UI';
-  Label16.Font.Size := 11;
-  Label16.Font.Style := [fsBold];
-
-  Memo1.SetBounds(32, 432, 604, 184);
-  Memo1.ReadOnly := True;
-  Memo1.ScrollBars := ssAutoBoth;
-  Memo1.WordWrap := False;
-  Memo1.Font.Name := 'Consolas';
-  Memo1.Font.Size := 10;
-  Memo1.Lines.Clear;
-
-  Label17.SetBounds(696, 322, 292, 104);
-  Label17.Caption := Labels[16];
-  Label17.WordWrap := True;
-  Label17.Font.Name := 'Segoe UI';
-  Label17.Font.Size := 10;
-
-  Label18.SetBounds(696, 448, 292, 110);
-  Label18.Caption := Labels[17];
-  Label18.WordWrap := True;
-  Label18.Font.Name := 'Segoe UI';
-  Label18.Font.Size := 10;
-
-  btnStart.SetBounds(720, 640, 190, 44);
-  btnStart.Caption := 'Start Installation';
-  btnStart.ParentFont := False;
-  btnStart.Font.Name := 'Segoe UI';
-  btnStart.Font.Size := 12;
-  btnStart.Font.Style := [fsBold];
-  btnStart.Anchors := [akRight, akBottom];
-  btnStart.OnClick := HandleBtnStart;
-
-  Button3.SetBounds(956, 640, 80, 44);
-  Button3.Caption := 'Close';
-  Button3.ParentFont := False;
-  Button3.Font.Name := 'Segoe UI';
-  Button3.Font.Size := 11;
-  Button3.Anchors := [akRight, akBottom];
-  Button3.OnClick := HandleBtnClose;
-
-  for I := 0 to ControlCount - 1 do
-    if Controls[I] is TLabel then
-    begin
-      TLabel(Controls[I]).Transparent := False;
-    end;
-  Label1.Transparent := True;
-  Label2.Transparent := True;
-  Label3.Transparent := True;
-end;
-
 procedure TInstallerLclForm.ApplyTheme(AKind: TStyleKind);
-var
-  I: Integer;
 begin
   FStyleKind := AKind;
   FStyle := PaletteFor(AKind);
@@ -583,51 +356,53 @@ begin
   try
     Color := FStyle.Background;
     Font.Color := FStyle.Text;
-    Panel1.Color := FStyle.Card;
-    Panel1.BevelOuter := bvNone;
+    PnlHeader.Color := FStyle.Card;
+    PnlHeader.BevelOuter := bvNone;
 
-    Label1.Font.Color := FStyle.Text;
-    Label2.Font.Color := FStyle.Muted;
-    Label3.Font.Color := FStyle.Muted;
+    LblTitle.Font.Color := FStyle.Text;
+    LblSubtitle.Font.Color := FStyle.Muted;
+    LblStyle.Font.Color := FStyle.Muted;
 
-    ComboBox1.Color := FStyle.InputBg;
-    ComboBox1.Font.Color := FStyle.Text;
+    CboStyle.Color := FStyle.InputBg;
+    CboStyle.Font.Color := FStyle.Text;
 
-    Label4.Font.Color := FStyle.Accent;
-    Label5.Font.Color := FStyle.Muted;
-    Label6.Font.Color := FStyle.Muted;
-    Label7.Font.Color := FStyle.Text;
-    Label8.Font.Color := FStyle.Muted;
-    Label9.Font.Color := FStyle.Accent;
-    Label17.Font.Color := FStyle.Muted;
-    Label18.Font.Color := FStyle.Muted;
-    for I := 10 to 13 do
-      TLabel(FindComponent('Label' + IntToStr(I))).Font.Color := FStyle.Text;
-    Label14.Font.Color := FStyle.Text;
-    Label15.Font.Color := FStyle.Accent;
-    Label16.Font.Color := FStyle.Text;
+    LblConfigTitle.Font.Color := FStyle.Accent;
+    LblConfigHint.Font.Color := FStyle.Muted;
+    LblDestHint.Font.Color := FStyle.Muted;
+    LblStatus.Font.Color := FStyle.Text;
+    LblReady.Font.Color := FStyle.Muted;
+    LblFlowTitle.Font.Color := FStyle.Accent;
+    LblFlowHint.Font.Color := FStyle.Muted;
+    LblThemeHint.Font.Color := FStyle.Muted;
+    LblStep1.Font.Color := FStyle.Text;
+    LblStep2.Font.Color := FStyle.Text;
+    LblStep3.Font.Color := FStyle.Text;
+    LblStep4.Font.Color := FStyle.Text;
+    LblProgressTitle.Font.Color := FStyle.Text;
+    LblPercent.Font.Color := FStyle.Accent;
+    LblLogTitle.Font.Color := FStyle.Text;
 
-    Edit1.Color := FStyle.InputBg;
-    Edit1.Font.Color := FStyle.Text;
-    Edit2.Color := FStyle.InputBg;
-    Edit2.Font.Color := FStyle.Text;
-    Memo1.Color := FStyle.LogBg;
-    Memo1.Font.Color := FStyle.LogText;
-    ProgressBar1.Color := FStyle.Card;
+    EdtConfig.Color := FStyle.InputBg;
+    EdtConfig.Font.Color := FStyle.Text;
+    EdtDest.Color := FStyle.InputBg;
+    EdtDest.Font.Color := FStyle.Text;
+    MemoLog.Color := FStyle.LogBg;
+    MemoLog.Font.Color := FStyle.LogText;
+    PrgInstall.Color := FStyle.Card;
 
-    Button1.Font.Color := FStyle.Text;
-    Button2.Font.Color := FStyle.Text;
-    Button3.Font.Color := FStyle.Text;
-    btnStart.Font.Color := FStyle.ButtonText;
+    BtnBrowseConf.Font.Color := FStyle.Text;
+    BtnBrowseDest.Font.Color := FStyle.Text;
+    BtnClose.Font.Color := FStyle.Text;
+    BtnStart.Font.Color := FStyle.ButtonText;
     if not FInstalling then
     begin
-      Button1.Enabled := True;
-      Button2.Enabled := True;
-      Button3.Enabled := True;
-      btnStart.Enabled := True;
+      BtnBrowseConf.Enabled := True;
+      BtnBrowseDest.Enabled := True;
+      BtnClose.Enabled := True;
+      BtnStart.Enabled := True;
     end;
-    if ComboBox1.ItemIndex <> Ord(AKind) then
-      ComboBox1.ItemIndex := Ord(AKind);
+    if CboStyle.ItemIndex <> Ord(AKind) then
+      CboStyle.ItemIndex := Ord(AKind);
   finally
     FThemeGuard := False;
   end;
@@ -637,39 +412,39 @@ end;
 procedure TInstallerLclForm.UpdateInfo;
 begin
   if FPlanLoaded and Assigned(FPlan) then
-    Label17.Caption := 'Software: ' + FPlan.Software + LineEnding +
+    LblFlowHint.Caption := 'Software: ' + FPlan.Software + LineEnding +
       'Packages: ' + IntToStr(FPlan.PackageCount) + LineEnding +
       'Default folder: ' + FPlan.DefaultFolder
   else
-    Label17.Caption := 'Waiting for a configuration file. Load zInstall2.conf or use --config.';
+    LblFlowHint.Caption := 'Waiting for a configuration file. Load zInstall2.conf or use --config.';
 end;
 
 procedure TInstallerLclForm.SetBusy(ABusy: Boolean);
 begin
   FInstalling := ABusy;
-  Edit1.Enabled := not ABusy;
-  Edit2.Enabled := not ABusy;
-  Button1.Enabled := not ABusy;
-  Button2.Enabled := not ABusy;
-  Button3.Enabled := not ABusy;
-  ComboBox1.Enabled := not ABusy;
-  btnStart.Enabled := True;
+  EdtConfig.Enabled := not ABusy;
+  EdtDest.Enabled := not ABusy;
+  BtnBrowseConf.Enabled := not ABusy;
+  BtnBrowseDest.Enabled := not ABusy;
+  BtnClose.Enabled := not ABusy;
+  CboStyle.Enabled := not ABusy;
+  BtnStart.Enabled := True;
 end;
 
 procedure TInstallerLclForm.StepTo(AValue: Integer);
 begin
-  Label10.Font.Style := [];
-  Label11.Font.Style := [];
-  Label12.Font.Style := [];
-  Label13.Font.Style := [];
+  LblStep1.Font.Style := [];
+  LblStep2.Font.Style := [];
+  LblStep3.Font.Style := [];
+  LblStep4.Font.Style := [];
   if AValue <= 0 then
-    Label10.Font.Style := [fsBold]
+    LblStep1.Font.Style := [fsBold]
   else if AValue = 1 then
-    Label11.Font.Style := [fsBold]
+    LblStep2.Font.Style := [fsBold]
   else if AValue <= 3 then
-    Label12.Font.Style := [fsBold]
+    LblStep3.Font.Style := [fsBold]
   else
-    Label13.Font.Style := [fsBold];
+    LblStep4.Font.Style := [fsBold];
 end;
 
 function TInstallerLclForm.LoadConfig(const AConfigPath: string): Boolean;
@@ -680,34 +455,34 @@ begin
   Result := False;
   if Trim(AConfigPath) = '' then
   begin
-    Label7.Caption := 'Select zInstall2.conf first';
+    LblStatus.Caption := 'Select zInstall2.conf first';
     Exit;
   end;
   NewPlan := nil;
   if not FEngine.LoadPlan(AConfigPath, NewPlan, Err) then
   begin
     NewPlan.Free;
-    Label7.Caption := Err;
-    Label8.Caption := 'Config error';
+    LblStatus.Caption := Err;
+    LblReady.Caption := 'Config error';
     AppendLogLine('CONFIG ERROR: ' + Err);
     Exit;
   end;
   FPlan.Free;
   FPlan := NewPlan;
   FPlanLoaded := True;
-  Edit1.Text := AConfigPath;
-  Label7.Caption := Format('Loaded "%s"  ·  %d package(s)', [FPlan.Software, FPlan.PackageCount]);
-  if Trim(Edit2.Text) = '' then
+  EdtConfig.Text := AConfigPath;
+  LblStatus.Caption := Format('Loaded "%s"  ·  %d package(s)', [FPlan.Software, FPlan.PackageCount]);
+  if Trim(EdtDest.Text) = '' then
   begin
     if Trim(FPlan.DefaultFolder) <> '' then
-      Edit2.Text := FPlan.DefaultFolder
+      EdtDest.Text := FPlan.DefaultFolder
     else
-      Edit2.Text := FPlan.Software;
+      EdtDest.Text := FPlan.Software;
   end;
   UpdateInfo;
   if not FInstalling then
   begin
-    Label8.Caption := 'Configuration ready';
+    LblReady.Caption := 'Configuration ready';
     StepTo(1);
   end;
   Result := True;
@@ -715,7 +490,7 @@ end;
 
 procedure TInstallerLclForm.AppendLogLine(const AText: string);
 begin
-  Memo1.Lines.Add(AText);
+  MemoLog.Lines.Add(AText);
 end;
 
 procedure TInstallerLclForm.UpdateProgressView(const AState: string; APercent: Integer);
@@ -727,12 +502,12 @@ begin
     P := 0
   else if P > 100 then
     P := 100;
-  ProgressBar1.Position := P;
-  Label15.Caption := IntToStr(P) + '%';
+  PrgInstall.Position := P;
+  LblPercent.Caption := IntToStr(P) + '%';
   if Trim(AState) <> '' then
   begin
-    Label8.Caption := AState;
-    Label7.Caption := AState;
+    LblReady.Caption := AState;
+    LblStatus.Caption := AState;
   end;
   if P >= 100 then
     StepTo(4)
@@ -753,28 +528,28 @@ begin
     Close;
     Exit;
   end;
-  Conf := Trim(Edit1.Text);
-  Dest := Trim(Edit2.Text);
+  Conf := Trim(EdtConfig.Text);
+  Dest := Trim(EdtDest.Text);
   if (Conf = '') or (not LoadConfig(Conf)) then
   begin
-    Label8.Caption := 'Invalid configuration';
+    LblReady.Caption := 'Invalid configuration';
     Exit;
   end;
   if Dest = '' then
   begin
-    Label8.Caption := 'Destination folder is required';
+    LblReady.Caption := 'Destination folder is required';
     Exit;
   end;
   FCompleted := False;
-  ProgressBar1.Position := 0;
-  Label15.Caption := '0%';
-  Label8.Caption := 'Preparing installation...';
-  Label7.Caption := 'Starting install worker...';
-  Memo1.Lines.Clear;
+  PrgInstall.Position := 0;
+  LblPercent.Caption := '0%';
+  LblReady.Caption := 'Preparing installation...';
+  LblStatus.Caption := 'Starting install worker...';
+  MemoLog.Lines.Clear;
   StepTo(1);
   SetBusy(True);
-  btnStart.Caption := 'Installing...';
-  btnStart.Enabled := False;
+  BtnStart.Caption := 'Installing...';
+  BtnStart.Enabled := False;
   AppendLogLine('START: ' + Conf);
   AppendLogLine('DEST: ' + Dest);
   FWorker := TInstallWorker.Create(Self, Conf, Dest);
@@ -789,30 +564,30 @@ begin
   if AOk then
   begin
     FCompleted := True;
-    ProgressBar1.Position := 100;
-    Label15.Caption := '100%';
-    Label8.Caption := Format('Completed  ·  %d file(s)', [ARes.FileCount]);
-    Label7.Caption := 'Installed to ' + Trim(Edit2.Text);
+    PrgInstall.Position := 100;
+    LblPercent.Caption := '100%';
+    LblReady.Caption := Format('Completed  ·  %d file(s)', [ARes.FileCount]);
+    LblStatus.Caption := 'Installed to ' + Trim(EdtDest.Text);
     StepTo(4);
     AppendLogLine(Format('RESULT: PASS files=%d packages=%d bytes=%d',
       [ARes.FileCount, ARes.PackageCount, ARes.InstalledBytes]));
     if ARes.UninstallPath <> '' then
       AppendLogLine('UNINSTALL: ' + ARes.UninstallPath);
-    btnStart.Caption := 'Finish';
-    btnStart.Enabled := True;
+    BtnStart.Caption := 'Finish';
+    BtnStart.Enabled := True;
   end
   else
   begin
     FCompleted := False;
-    Label8.Caption := 'Failed: ' + ARes.ErrorMessage;
-    Label7.Caption := 'Installation did not complete';
+    LblReady.Caption := 'Failed: ' + ARes.ErrorMessage;
+    LblStatus.Caption := 'Installation did not complete';
     StepTo(2);
     AppendLogLine('RESULT: FAIL');
     AppendLogLine('ERROR: ' + ARes.ErrorMessage);
-    btnStart.Caption := 'Retry Installation';
-    btnStart.Enabled := True;
+    BtnStart.Caption := 'Retry Installation';
+    BtnStart.Enabled := True;
   end;
-  Button3.Enabled := True;
+  BtnClose.Enabled := True;
 end;
 
 procedure TInstallerLclForm.HandleStyleChange(Sender: TObject);
@@ -821,7 +596,7 @@ var
 begin
   if FThemeGuard or FInstalling then
     Exit;
-  Idx := ComboBox1.ItemIndex;
+  Idx := CboStyle.ItemIndex;
   if (Idx >= 0) and (Idx <= Ord(High(TStyleKind))) then
     ApplyTheme(TStyleKind(Idx));
 end;
@@ -837,7 +612,7 @@ begin
   try
     Dlg.Title := 'Select zInstall2.conf';
     Dlg.Filter := 'Installer config (zInstall2.conf)|zInstall2.conf|Config files (*.conf)|*.conf|All files (*.*)|*.*';
-    P := Trim(Edit1.Text);
+    P := Trim(EdtConfig.Text);
     if P <> '' then
     begin
       if FileExists(P) then
@@ -862,11 +637,11 @@ begin
   Dlg := TSelectDirectoryDialog.Create(Self);
   try
     Dlg.Title := 'Select destination folder';
-    P := Trim(Edit2.Text);
+    P := Trim(EdtDest.Text);
     if (P <> '') and DirectoryExists(P) then
       Dlg.InitialDir := P;
     if Dlg.Execute then
-      Edit2.Text := Dlg.FileName;
+      EdtDest.Text := Dlg.FileName;
   finally
     Dlg.Free;
   end;

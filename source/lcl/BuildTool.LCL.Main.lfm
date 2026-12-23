@@ -1,203 +1,343 @@
 object BuildLclForm: TBuildLclForm
-  Left = 351
-  Height = 700
-  Top = 250
+  Left = 0
+  Top = 0
   Width = 1000
-  Caption = 'BuildLclForm'
-  ClientHeight = 700
+  Height = 720
+  Caption = 'ZInstaller2 Builder'
   ClientWidth = 1000
+  ClientHeight = 720
+  Color = 2365972
+  BorderIcons = [biSystemMenu, biMinimize]
+  BorderStyle = bsSingle
+  Position = poScreenCenter
+  Font.Height = -16
+  Font.Name = 'Segoe UI'
+  Font.Color = 15921130
+  OnShow = HandleFormShow
+  OnCloseQuery = HandleCloseQuery
   LCLVersion = '4.8.0.0'
-  object Panel1: TPanel
-    Left = 35
-    Height = 80
-    Top = 14
-    Width = 820
-    ClientHeight = 80
-    ClientWidth = 820
+  object PnlHeader: TPanel
+    Left = 0
+    Height = 104
+    Top = 0
+    Width = 1000
+    ClientHeight = 104
+    ClientWidth = 1000
+    BevelOuter = bvNone
+    Caption = ''
+    Color = 3351067
+    ParentColor = False
     TabOrder = 0
-    object Label1: TLabel
-      Left = 20
-      Height = 17
-      Top = 5
-      Width = 105
+    object LblTitle: TLabel
+      Left = 28
+      Height = 40
+      Top = 10
+      Width = 900
+      AutoSize = False
       Caption = 'ZInstaller2 Builder'
+      Font.Height = -29
+      Font.Name = 'Segoe UI'
+      Font.Style = [fsBold]
+      Font.Color = 16765286
+      ParentFont = False
+      Transparent = True
     end
-    object Label2: TLabel
-      Left = 0
-      Height = 17
-      Top = 55
-      Width = 637
+    object LblPurpose: TLabel
+      Left = 28
+      Height = 28
+      Top = 56
+      Width = 940
+      AutoSize = False
       Caption = 'Purpose: configure source/output and build a ZDB2 installer package; fill fields, click Browse, then Start Build.'
-    end
-    object Label10: TLabel
-      Left = 670
-      Height = 17
-      Top = 60
-      Width = 39
-      Caption = 'Theme'
+      Font.Height = -16
+      Font.Name = 'Segoe UI'
+      Font.Color = 12103588
+      ParentFont = False
+      Transparent = True
     end
   end
-  object Label3: TLabel
-    Left = 35
-    Height = 17
-    Top = 100
-    Width = 79
+  object LblSourceCaption: TLabel
+    Left = 32
+    Height = 24
+    Top = 118
+    Width = 300
+    AutoSize = False
     Caption = 'Source folder'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Edit1: TEdit
-    Left = 35
-    Height = 25
-    Top = 120
-    Width = 550
+  object EdtSource: TEdit
+    Left = 32
+    Height = 32
+    Top = 144
+    Width = 500
     TabOrder = 1
-    Text = 'Edit1'
+    Text = ''
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Button1: TButton
-    Left = 595
-    Height = 28
-    Top = 120
-    Width = 80
+  object BtnBrowseSource: TButton
+    Left = 544
+    Height = 32
+    Top = 144
+    Width = 110
     Caption = 'Browse...'
     TabOrder = 2
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    ParentFont = False
+    OnClick = HandleBtnBrowseSource
   end
-  object Label4: TLabel
-    Left = 35
-    Height = 17
-    Top = 154
-    Width = 79
+  object LblOutputCaption: TLabel
+    Left = 32
+    Height = 24
+    Top = 188
+    Width = 300
+    AutoSize = False
     Caption = 'Output folder'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Edit2: TEdit
-    Left = 35
-    Height = 25
-    Top = 174
-    Width = 550
+  object EdtOutput: TEdit
+    Left = 32
+    Height = 32
+    Top = 214
+    Width = 500
     TabOrder = 3
-    Text = 'Edit2'
+    Text = ''
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Button2: TButton
-    Left = 595
-    Height = 28
-    Top = 174
-    Width = 80
+  object BtnBrowseOutput: TButton
+    Left = 544
+    Height = 32
+    Top = 214
+    Width = 110
     Caption = 'Browse...'
     TabOrder = 4
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    ParentFont = False
+    OnClick = HandleBtnBrowseOutput
   end
-  object Label5: TLabel
-    Left = 35
-    Height = 17
-    Top = 208
-    Width = 87
+  object LblSoftwareCaption: TLabel
+    Left = 32
+    Height = 24
+    Top = 258
+    Width = 250
+    AutoSize = False
     Caption = 'Software name'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Label6: TLabel
-    Left = 255
-    Height = 17
-    Top = 208
-    Width = 73
+  object LblFolderCaption: TLabel
+    Left = 304
+    Height = 24
+    Top = 258
+    Width = 270
+    AutoSize = False
     Caption = 'Install folder'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Edit3: TEdit
-    Left = 35
-    Height = 25
-    Top = 228
-    Width = 190
+  object EdtSoftware: TEdit
+    Left = 32
+    Height = 32
+    Top = 284
+    Width = 256
     TabOrder = 5
-    Text = 'Edit3'
+    Text = ''
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Edit4: TEdit
-    Left = 255
-    Height = 25
-    Top = 228
-    Width = 300
+  object EdtFolder: TEdit
+    Left = 304
+    Height = 32
+    Top = 284
+    Width = 270
     TabOrder = 6
-    Text = 'Edit4'
+    Text = ''
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object CheckBox1: TCheckBox
-    Left = 35
-    Height = 21
-    Top = 262
-    Width = 162
+  object ChkEncrypt: TCheckBox
+    Left = 32
+    Height = 26
+    Top = 330
+    Width = 360
     Caption = 'Encrypt package (.POX2)'
     TabOrder = 7
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    ParentFont = False
+    OnChange = HandleEncryptChange
   end
-  object CheckBox2: TCheckBox
-    Left = 275
-    Height = 21
-    Top = 262
-    Width = 161
+  object ChkCopy: TCheckBox
+    Left = 420
+    Height = 26
+    Top = 330
+    Width = 340
     Caption = 'Copy installers to output'
     TabOrder = 8
+    Checked = True
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    ParentFont = False
   end
-  object Label7: TLabel
-    Left = 35
-    Height = 17
-    Top = 294
-    Width = 110
-    Caption = 'Package password'
-  end
-  object Edit5: TEdit
-    Left = 35
-    Height = 25
-    Top = 314
+  object LblPasswordCaption: TLabel
+    Left = 32
+    Height = 24
+    Top = 366
     Width = 220
+    AutoSize = False
+    Caption = 'Package password'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
+  end
+  object EdtPassword: TEdit
+    Left = 260
+    Height = 32
+    Top = 362
+    Width = 280
     TabOrder = 9
-    Text = 'Edit5'
+    Text = ''
+    PasswordChar = '*'
+    Enabled = False
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Label8: TLabel
-    Left = 35
-    Height = 17
-    Top = 350
-    Width = 39
+  object LblStatus: TLabel
+    Left = 32
+    Height = 26
+    Top = 408
+    Width = 640
+    AutoSize = False
     Caption = 'Ready.'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    Font.Color = 15921130
+    ParentFont = False
   end
-  object Label9: TLabel
-    Left = 35
-    Height = 17
-    Top = 376
-    Width = 136
-    Caption = 'Build log (LIVE - UTF-8)'
-  end
-  object Memo1: TMemo
-    Left = 35
-    Height = 118
-    Top = 396
-    Width = 550
-    Lines.Strings = (
-      'Memo1'
-    )
-    TabOrder = 10
-  end
-  object ComboBox1: TComboBox
-    Left = 705
-    Height = 25
-    Top = 96
-    Width = 190
-    ItemHeight = 17
-    TabOrder = 11
-    Text = 'ComboBox1'
-  end
-  object Label11: TLabel
-    Left = 705
-    Height = 17
-    Top = 144
-    Width = 622
-    Caption = 'Click path: choose Source and Output folders, fill optional fields, select Theme, click Start Build, then Close.'
-  end
-  object Button3: TButton
-    Left = 705
-    Height = 42
+  object LblLogTitle: TLabel
+    Left = 32
+    Height = 24
     Top = 444
-    Width = 130
+    Width = 600
+    AutoSize = False
+    Caption = 'Build log (LIVE - UTF-8)'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
+  end
+  object MemoLog: TMemo
+    Left = 32
+    Height = 162
+    Top = 474
+    Width = 680
+    TabOrder = 10
+    ReadOnly = True
+    ScrollBars = ssAutoBoth
+    WordWrap = False
+    Color = 1708815
+    Font.Height = -16
+    Font.Name = 'Consolas'
+    Font.Color = 15262425
+    ParentFont = False
+  end
+  object LblTheme: TLabel
+    Left = 720
+    Height = 24
+    Top = 118
+    Width = 250
+    AutoSize = False
+    Caption = 'Theme'
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 12103588
+    ParentFont = False
+  end
+  object CboTheme: TComboBox
+    Left = 720
+    Height = 30
+    Top = 144
+    Width = 250
+    Style = csDropDownList
+    ItemHeight = 21
+    TabOrder = 11
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 15921130
+    ParentFont = False
+    Items.Strings = (
+      '流光夜幕'
+      '极光晨光'
+      '琥珀暖纸'
+      '赛博终端'
+    )
+    ItemIndex = 0
+    OnChange = HandleStyleChange
+  end
+  object LblInfo: TLabel
+    Left = 720
+    Height = 300
+    Top = 190
+    Width = 250
+    AutoSize = False
+    Caption = 'Click path: choose Source and Output folders, fill optional fields, select Theme, click Start Build, then Close.'
+    WordWrap = True
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Color = 12103588
+    ParentFont = False
+  end
+  object BtnBuild: TButton
+    Left = 720
+    Height = 44
+    Top = 656
+    Width = 150
+    Anchors = [akRight, akBottom]
     Caption = 'Start Build'
     TabOrder = 12
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    Font.Style = [fsBold]
+    Font.Color = 16765286
+    ParentFont = False
+    OnClick = HandleBtnBuild
   end
-  object Button4: TButton
-    Left = 855
-    Height = 42
-    Top = 444
-    Width = 120
+  object BtnClose: TButton
+    Left = 880
+    Height = 44
+    Top = 656
+    Width = 90
+    Anchors = [akRight, akBottom]
     Caption = 'Close'
     TabOrder = 13
+    Font.Height = -16
+    Font.Name = 'Segoe UI'
+    ParentFont = False
+    OnClick = HandleBtnClose
   end
 end

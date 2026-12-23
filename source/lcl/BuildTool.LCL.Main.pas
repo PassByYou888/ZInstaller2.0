@@ -47,31 +47,40 @@ type
   end;
 
   TBuildLclForm = class(TForm)
-    Button1: TButton;
-    Button2: TButton;
-    Button3: TButton;
-    Button4: TButton;
-    CheckBox1: TCheckBox;
-    CheckBox2: TCheckBox;
-    ComboBox1: TComboBox;
-    Edit1: TEdit;
-    Edit2: TEdit;
-    Edit3: TEdit;
-    Edit4: TEdit;
-    Edit5: TEdit;
-    Label1: TLabel;
-    Label10: TLabel;
-    Label11: TLabel;
-    Label2: TLabel;
-    Label3: TLabel;
-    Label4: TLabel;
-    Label5: TLabel;
-    Label6: TLabel;
-    Label7: TLabel;
-    Label8: TLabel;
-    Label9: TLabel;
-    Memo1: TMemo;
-    Panel1: TPanel;
+  published
+    PnlHeader: TPanel;
+    LblTitle: TLabel;
+    LblPurpose: TLabel;
+    LblSourceCaption: TLabel;
+    EdtSource: TEdit;
+    BtnBrowseSource: TButton;
+    LblOutputCaption: TLabel;
+    EdtOutput: TEdit;
+    BtnBrowseOutput: TButton;
+    LblSoftwareCaption: TLabel;
+    LblFolderCaption: TLabel;
+    EdtSoftware: TEdit;
+    EdtFolder: TEdit;
+    ChkEncrypt: TCheckBox;
+    ChkCopy: TCheckBox;
+    LblPasswordCaption: TLabel;
+    EdtPassword: TEdit;
+    LblStatus: TLabel;
+    LblLogTitle: TLabel;
+    MemoLog: TMemo;
+    LblTheme: TLabel;
+    CboTheme: TComboBox;
+    LblInfo: TLabel;
+    BtnBuild: TButton;
+    BtnClose: TButton;
+    procedure HandleFormShow(Sender: TObject);
+    procedure HandleStyleChange(Sender: TObject);
+    procedure HandleEncryptChange(Sender: TObject);
+    procedure HandleBtnBrowseSource(Sender: TObject);
+    procedure HandleBtnBrowseOutput(Sender: TObject);
+    procedure HandleBtnBuild(Sender: TObject);
+    procedure HandleBtnClose(Sender: TObject);
+    procedure HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
   private
     FStyleKind: TZThemeKind;
     FTheme: TZTheme;
@@ -89,21 +98,12 @@ type
     procedure UpdateProgressView(const AState: string; APercent: Integer);
     procedure StartBuild;
     procedure FinishBuild(AOk: Boolean; const ASum: TZInstallerBuildSummary);
-    procedure HandleFormShow(Sender: TObject);
-    procedure HandleStyleChange(Sender: TObject);
-    procedure HandleEncryptChange(Sender: TObject);
-    procedure HandleBtnBrowseSource(Sender: TObject);
-    procedure HandleBtnBrowseOutput(Sender: TObject);
-    procedure HandleBtnBuild(Sender: TObject);
-    procedure HandleBtnClose(Sender: TObject);
-    procedure HandleCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure HandleSmokeTimer(Sender: TObject);
     procedure HandleAutoTimer(Sender: TObject);
   public
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
   end;
-
 function TryHandleBuildCommandLine(out ExitCode: Integer): Boolean;
 
 implementation
@@ -290,51 +290,20 @@ begin
   FDone := False;
   FWorker := nil;
 
-  Panel1.Caption := '';
-  Label1.Font.Size := 20;
-  Label1.Font.Style := [fsBold];
-  Label2.WordWrap := True;
-  Label2.Width := 780;
-  Label2.Height := 34;
-  Label11.WordWrap := True;
-  Label11.Width := 275;
-  Label11.Height := 190;
-
-  Edit1.Text := '';
-  Edit2.Text := '';
-  Edit3.Text := '';
-  Edit4.Text := '';
-  Edit5.Text := '';
-  Edit5.PasswordChar := '*';
-  CheckBox1.Checked := False;
-  CheckBox2.Checked := True;
-  Memo1.Lines.Clear;
-  Memo1.Font.Name := 'Consolas';
-  Memo1.ReadOnly := True;
-
-  Button1.OnClick := HandleBtnBrowseSource;
-  Button2.OnClick := HandleBtnBrowseOutput;
-  Button3.OnClick := HandleBtnBuild;
-  Button4.OnClick := HandleBtnClose;
-  CheckBox1.OnChange := HandleEncryptChange;
-  ComboBox1.OnChange := HandleStyleChange;
-  OnShow := HandleFormShow;
-  OnCloseQuery := HandleCloseQuery;
-
   if GetSwitchValue('style', StyleId) then
     FStyleKind := GetThemeById(StyleId).Kind;
   ApplyTheme(FStyleKind);
 
   if GetSwitchValue('source', V) then
-    Edit1.Text := V;
+    EdtSource.Text := V;
   if GetSwitchValue('output', V) then
-    Edit2.Text := V;
+    EdtOutput.Text := V;
   if GetSwitchValue('software', V) then
-    Edit3.Text := V;
+    EdtSoftware.Text := V;
   if GetSwitchValue('folder', V) then
-    Edit4.Text := V;
+    EdtFolder.Text := V;
   if GetSwitchValue('password', S) then
-    Edit5.Text := S;
+    EdtPassword.Text := S;
   UpdateInfo;
 
   FSmokeTimer := TTimer.Create(Self);
@@ -365,27 +334,27 @@ procedure TBuildLclForm.RefreshThemeControls;
 begin
   Color := FTheme.Background;
   Font.Color := FTheme.Text;
-  Panel1.Color := FTheme.Card;
-  Label1.Font.Color := FTheme.Accent;
-  Label2.Font.Color := FTheme.TextMuted;
-  Label10.Font.Color := FTheme.TextMuted;
-  Label11.Font.Color := FTheme.TextMuted;
-  Edit1.Color := FTheme.InputBg;
-  Edit2.Color := FTheme.InputBg;
-  Edit3.Color := FTheme.InputBg;
-  Edit4.Color := FTheme.InputBg;
-  Edit5.Color := FTheme.InputBg;
-  Edit1.Font.Color := FTheme.Text;
-  Edit2.Font.Color := FTheme.Text;
-  Edit3.Font.Color := FTheme.Text;
-  Edit4.Font.Color := FTheme.Text;
-  Edit5.Font.Color := FTheme.Text;
-  ComboBox1.Color := FTheme.InputBg;
-  ComboBox1.Font.Color := FTheme.Text;
-  Memo1.Color := FTheme.LogBg;
-  Memo1.Font.Color := FTheme.LogText;
-  Button3.Font.Style := [fsBold];
-  Button3.Font.Color := FTheme.Accent;
+  PnlHeader.Color := FTheme.Card;
+  LblTitle.Font.Color := FTheme.Accent;
+  LblPurpose.Font.Color := FTheme.TextMuted;
+  LblTheme.Font.Color := FTheme.TextMuted;
+  LblInfo.Font.Color := FTheme.TextMuted;
+  EdtSource.Color := FTheme.InputBg;
+  EdtOutput.Color := FTheme.InputBg;
+  EdtSoftware.Color := FTheme.InputBg;
+  EdtFolder.Color := FTheme.InputBg;
+  EdtPassword.Color := FTheme.InputBg;
+  EdtSource.Font.Color := FTheme.Text;
+  EdtOutput.Font.Color := FTheme.Text;
+  EdtSoftware.Font.Color := FTheme.Text;
+  EdtFolder.Font.Color := FTheme.Text;
+  EdtPassword.Font.Color := FTheme.Text;
+  CboTheme.Color := FTheme.InputBg;
+  CboTheme.Font.Color := FTheme.Text;
+  MemoLog.Color := FTheme.LogBg;
+  MemoLog.Font.Color := FTheme.LogText;
+  BtnBuild.Font.Style := [fsBold];
+  BtnBuild.Font.Color := FTheme.Accent;
 end;
 
 procedure TBuildLclForm.ApplyTheme(AKind: TZThemeKind);
@@ -395,7 +364,7 @@ begin
   FThemeGuard := True;
   try
     RefreshThemeControls;
-    Label11.Caption := 'Click path: choose Source and Output folders, fill optional fields, select Theme, click Start Build, then Close.' + LineEnding + FTheme.Tagline;
+    LblInfo.Caption := 'Click path: choose Source and Output folders, fill optional fields, select Theme, click Start Build, then Close.' + LineEnding + FTheme.Tagline;
   finally
     FThemeGuard := False;
   end;
@@ -405,32 +374,32 @@ end;
 
 procedure TBuildLclForm.UpdatePwdState;
 begin
-  Edit5.Enabled := CheckBox1.Checked and (not FBusy);
+  EdtPassword.Enabled := ChkEncrypt.Checked and (not FBusy);
 end;
 
 procedure TBuildLclForm.UpdateInfo;
 var
   S, O, SW: string;
 begin
-  S := Trim(Edit1.Text);
-  O := Trim(Edit2.Text);
-  SW := Trim(Edit3.Text);
-  Label11.Caption := 'Click path: choose Source and Output folders, fill optional fields, select Theme, click Start Build, then Close.' + LineEnding + FTheme.Tagline;
+  S := Trim(EdtSource.Text);
+  O := Trim(EdtOutput.Text);
+  SW := Trim(EdtSoftware.Text);
+  LblInfo.Caption := 'Click path: choose Source and Output folders, fill optional fields, select Theme, click Start Build, then Close.' + LineEnding + FTheme.Tagline;
   if S <> '' then
   begin
-    Label11.Caption := Label11.Caption + LineEnding + LineEnding + 'Source: ' + S + LineEnding +
+    LblInfo.Caption := LblInfo.Caption + LineEnding + LineEnding + 'Source: ' + S + LineEnding +
       'Output: ' + O + LineEnding + 'Software: ' + SW;
   end;
 end;
 
 procedure TBuildLclForm.StepTo(AValue: Integer);
 begin
-  Label9.Caption := Format('Build log (step %d/4 - LIVE UTF-8)', [AValue]);
+  LblLogTitle.Caption := Format('Build log (step %d/4 - LIVE UTF-8)', [AValue]);
 end;
 
 procedure TBuildLclForm.AppendLogLine(const AText: string);
 begin
-  Memo1.Lines.Add(AText);
+  MemoLog.Lines.Add(AText);
 end;
 
 procedure TBuildLclForm.UpdateProgressView(const AState: string; APercent: Integer);
@@ -442,7 +411,7 @@ begin
     P := 0
   else if P > 100 then
     P := 100;
-  Label8.Caption := Format('Progress %d%% - %s', [P, AState]);
+  LblStatus.Caption := Format('Progress %d%% - %s', [P, AState]);
   if P >= 80 then
     StepTo(4)
   else if P >= 25 then
@@ -463,34 +432,34 @@ begin
     Close;
     Exit;
   end;
-  Src := Trim(Edit1.Text);
-  OutDir := Trim(Edit2.Text);
-  Software := Trim(Edit3.Text);
-  Folder := Trim(Edit4.Text);
+  Src := Trim(EdtSource.Text);
+  OutDir := Trim(EdtOutput.Text);
+  Software := Trim(EdtSoftware.Text);
+  Folder := Trim(EdtFolder.Text);
   if Src = '' then
   begin
-    Label8.Caption := 'Missing source folder.';
+    LblStatus.Caption := 'Missing source folder.';
     Exit;
   end;
   if not DirectoryExists(Src) then
   begin
-    Label8.Caption := 'Source folder does not exist: ' + Src;
+    LblStatus.Caption := 'Source folder does not exist: ' + Src;
     AppendLogLine('ERROR: 源目录不存在：' + Src);
     Exit;
   end;
   if OutDir = '' then
   begin
     OutDir := Src;
-    Edit2.Text := OutDir;
+    EdtOutput.Text := OutDir;
   end;
   if Software = '' then
   begin
     Software := ExtractFileName(ExcludeTrailingPathDelimiter(ExpandFileName(Src)));
-    Edit3.Text := Software;
+    EdtSoftware.Text := Software;
   end;
-  if CheckBox1.Checked and (Trim(Edit5.Text) = '') then
+  if ChkEncrypt.Checked and (Trim(EdtPassword.Text) = '') then
   begin
-    Label8.Caption := 'Password is required for encrypted packages.';
+    LblStatus.Caption := 'Password is required for encrypted packages.';
     Exit;
   end;
   UpdateInfo;
@@ -500,33 +469,33 @@ begin
   Opt.OutputDir := OutDir;
   Opt.Software := Software;
   Opt.DefaultFolder := Folder;
-  Opt.Password := Trim(Edit5.Text);
-  Opt.Encrypt := CheckBox1.Checked;
+  Opt.Password := Trim(EdtPassword.Text);
+  Opt.Encrypt := ChkEncrypt.Checked;
   Opt.Threads := 2;
   Opt.ChunkSize := 1024 * 1024;
   Opt.BlockSize := 64;
 
   FDone := False;
-  Label8.Caption := 'Preparing build...';
-  Memo1.Lines.Clear;
+  LblStatus.Caption := 'Preparing build...';
+  MemoLog.Lines.Clear;
   StepTo(1);
   FBusy := True;
-  Edit1.Enabled := False;
-  Edit2.Enabled := False;
-  Edit3.Enabled := False;
-  Edit4.Enabled := False;
-  Button1.Enabled := False;
-  Button2.Enabled := False;
-  CheckBox1.Enabled := False;
-  CheckBox2.Enabled := False;
-  ComboBox1.Enabled := False;
-  Button4.Enabled := False;
-  Button3.Caption := 'Building...';
-  Button3.Enabled := False;
+  EdtSource.Enabled := False;
+  EdtOutput.Enabled := False;
+  EdtSoftware.Enabled := False;
+  EdtFolder.Enabled := False;
+  BtnBrowseSource.Enabled := False;
+  BtnBrowseOutput.Enabled := False;
+  ChkEncrypt.Enabled := False;
+  ChkCopy.Enabled := False;
+  CboTheme.Enabled := False;
+  BtnClose.Enabled := False;
+  BtnBuild.Caption := 'Building...';
+  BtnBuild.Enabled := False;
   UpdatePwdState;
   AppendLogLine('开始打包：' + Src);
   AppendLogLine('输出目录：' + OutDir + ' · 软件：' + Software);
-  FWorker := TBuildWorker.Create(Self, Opt, CheckBox2.Checked);
+  FWorker := TBuildWorker.Create(Self, Opt, ChkCopy.Checked);
   FWorker.Start;
 end;
 
@@ -534,37 +503,37 @@ procedure TBuildLclForm.FinishBuild(AOk: Boolean; const ASum: TZInstallerBuildSu
 begin
   FWorker := nil;
   FBusy := False;
-  Edit1.Enabled := True;
-  Edit2.Enabled := True;
-  Edit3.Enabled := True;
-  Edit4.Enabled := True;
-  Button1.Enabled := True;
-  Button2.Enabled := True;
-  CheckBox1.Enabled := True;
-  CheckBox2.Enabled := True;
-  ComboBox1.Enabled := True;
-  Button4.Enabled := True;
+  EdtSource.Enabled := True;
+  EdtOutput.Enabled := True;
+  EdtSoftware.Enabled := True;
+  EdtFolder.Enabled := True;
+  BtnBrowseSource.Enabled := True;
+  BtnBrowseOutput.Enabled := True;
+  ChkEncrypt.Enabled := True;
+  ChkCopy.Enabled := True;
+  CboTheme.Enabled := True;
+  BtnClose.Enabled := True;
   UpdatePwdState;
   if AOk then
   begin
     FDone := True;
-    Label8.Caption := Format('Build complete: %d package(s), %d file(s)', [ASum.PackageCount, ASum.FileCount]);
+    LblStatus.Caption := Format('Build complete: %d package(s), %d file(s)', [ASum.PackageCount, ASum.FileCount]);
     StepTo(4);
     AppendLogLine(Format('RESULT: PASS packages=%d files=%d', [ASum.PackageCount, ASum.FileCount]));
     if ASum.ConfigFile <> '' then
       AppendLogLine('配置：' + ASum.ConfigFile);
-    Button3.Caption := '完成';
-    Button3.Enabled := True;
+    BtnBuild.Caption := '完成';
+    BtnBuild.Enabled := True;
   end
   else
   begin
     FDone := False;
-    Label8.Caption := 'Build failed: ' + ASum.ErrorMessage;
+    LblStatus.Caption := 'Build failed: ' + ASum.ErrorMessage;
     StepTo(2);
     AppendLogLine('RESULT: FAIL');
     AppendLogLine('ERROR: ' + ASum.ErrorMessage);
-    Button3.Caption := 'Retry Build';
-    Button3.Enabled := True;
+    BtnBuild.Caption := 'Retry Build';
+    BtnBuild.Enabled := True;
   end;
 end;
 
@@ -572,11 +541,14 @@ procedure TBuildLclForm.HandleFormShow(Sender: TObject);
 var
   I: Integer;
 begin
-  if ComboBox1.Items.Count = 0 then
+  if CboTheme.Items.Count = ThemeCount then
+    CboTheme.ItemIndex := ThemeIndexByKind(FStyleKind)
+  else
   begin
+    CboTheme.Items.Clear;
     for I := 0 to ThemeCount - 1 do
-      ComboBox1.Items.Add(ThemeDisplayName(ThemeKindByIndex(I)));
-    ComboBox1.ItemIndex := ThemeIndexByKind(FStyleKind);
+      CboTheme.Items.Add(ThemeDisplayName(ThemeKindByIndex(I)));
+    CboTheme.ItemIndex := ThemeIndexByKind(FStyleKind);
   end;
 end;
 
@@ -584,8 +556,8 @@ procedure TBuildLclForm.HandleStyleChange(Sender: TObject);
 begin
   if FThemeGuard or FBusy then
     Exit;
-  if (ComboBox1.ItemIndex >= 0) and (ComboBox1.ItemIndex < ThemeCount) then
-    ApplyTheme(ThemeKindByIndex(ComboBox1.ItemIndex));
+  if (CboTheme.ItemIndex >= 0) and (CboTheme.ItemIndex < ThemeCount) then
+    ApplyTheme(ThemeKindByIndex(CboTheme.ItemIndex));
 end;
 
 procedure TBuildLclForm.HandleEncryptChange(Sender: TObject);
@@ -602,13 +574,13 @@ begin
   Dlg := TSelectDirectoryDialog.Create(Self);
   try
     Dlg.Title := 'Select source folder';
-    if DirectoryExists(Trim(Edit1.Text)) then
-      Dlg.InitialDir := Trim(Edit1.Text);
+    if DirectoryExists(Trim(EdtSource.Text)) then
+      Dlg.InitialDir := Trim(EdtSource.Text);
     if Dlg.Execute then
     begin
-      Edit1.Text := Dlg.FileName;
-      if Trim(Edit3.Text) = '' then
-        Edit3.Text := ExtractFileName(ExcludeTrailingPathDelimiter(Dlg.FileName));
+      EdtSource.Text := Dlg.FileName;
+      if Trim(EdtSoftware.Text) = '' then
+        EdtSoftware.Text := ExtractFileName(ExcludeTrailingPathDelimiter(Dlg.FileName));
       UpdateInfo;
     end;
   finally
@@ -625,13 +597,13 @@ begin
   Dlg := TSelectDirectoryDialog.Create(Self);
   try
     Dlg.Title := 'Select output folder';
-    if DirectoryExists(Trim(Edit2.Text)) then
-      Dlg.InitialDir := Trim(Edit2.Text)
-    else if DirectoryExists(Trim(Edit1.Text)) then
-      Dlg.InitialDir := Trim(Edit1.Text);
+    if DirectoryExists(Trim(EdtOutput.Text)) then
+      Dlg.InitialDir := Trim(EdtOutput.Text)
+    else if DirectoryExists(Trim(EdtSource.Text)) then
+      Dlg.InitialDir := Trim(EdtSource.Text);
     if Dlg.Execute then
     begin
-      Edit2.Text := Dlg.FileName;
+      EdtOutput.Text := Dlg.FileName;
       UpdateInfo;
     end;
   finally
