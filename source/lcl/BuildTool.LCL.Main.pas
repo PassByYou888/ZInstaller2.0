@@ -3,6 +3,11 @@
   Copyright (C) 2026 PassByYou888 (lao zhang)
   Licensed under the GNU General Public License v3.0 or later.
   See LICENSE and THIRD_PARTY_NOTICES.md in the repository root.
+
+  UI rule: every visible control in this unit is declared in the paired
+  BuildTool.LCL.Main.lfm produced with the Lazarus IDE Form Designer.
+  This .pas only binds events, applies theme colours and implements
+  packager business logic.
 }
 
 {$IFDEF FPC}
@@ -15,8 +20,7 @@ interface
 
 uses
   SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ExtCtrls,
-  ZInstaller2.Core, ZInstaller2.Packager,
-  ZInstaller2.LCL.Theme, ZInstaller2.LCL.Widgets;
+  ZInstaller2.Core, ZInstaller2.Packager, ZInstaller2.LCL.Theme;
 
 type
   TBuildLclForm = class;
@@ -43,6 +47,31 @@ type
   end;
 
   TBuildLclForm = class(TForm)
+    Button1: TButton;
+    Button2: TButton;
+    Button3: TButton;
+    Button4: TButton;
+    CheckBox1: TCheckBox;
+    CheckBox2: TCheckBox;
+    ComboBox1: TComboBox;
+    Edit1: TEdit;
+    Edit2: TEdit;
+    Edit3: TEdit;
+    Edit4: TEdit;
+    Edit5: TEdit;
+    Label1: TLabel;
+    Label10: TLabel;
+    Label11: TLabel;
+    Label2: TLabel;
+    Label3: TLabel;
+    Label4: TLabel;
+    Label5: TLabel;
+    Label6: TLabel;
+    Label7: TLabel;
+    Label8: TLabel;
+    Label9: TLabel;
+    Memo1: TMemo;
+    Panel1: TPanel;
   private
     FStyleKind: TZThemeKind;
     FTheme: TZTheme;
@@ -50,35 +79,9 @@ type
     FBusy: Boolean;
     FDone: Boolean;
     FWorker: TBuildWorker;
-    FStatusText: string;
-    FStatusKind: Integer;
     FSmokeTimer, FAutoTimer: TTimer;
-
-    FHeader: TZHeroHeader;
-    FCardMain, FCardSide: TZPaintPanel;
-    FLblSectionTitle, FLblSectionHint: TLabel;
-    FLblSourceCaption, FLblOutputCaption, FLblSoftwareCaption, FLblFolderCaption: TLabel;
-    FShellSource, FShellOutput, FShellSoftware, FShellFolder, FShellPwd: TZPaintPanel;
-    FEditSource, FEditOutput, FEditSoftware, FEditFolder, FEditPwd: TEdit;
-    FBtnBrowseSource, FBtnBrowseOutput: TZFlatButton;
-    FChkEncrypt, FChkCopy: TZCheckBox;
-    FLblPwdCaption, FLblCopyNote: TLabel;
-    FLblStatus, FLblProgressText, FLblLogTitle, FLblLogHint: TLabel;
-    FProgress: TZProgressBar;
-    FLogShell: TZPaintPanel;
-    FMemoLog: TMemo;
-    FLblFlowTitle, FLblInfo, FLblThemeTitle, FLblThemeNote, FLblCaps: TLabel;
-    FStepList: TZStepList;
-    FTagStatus: TZTag;
-    FStyleButtons: array[0..3] of TZFlatButton;
-    FLblFoot: TLabel;
-    FBtnBuild, FBtnClose: TZFlatButton;
-
-    procedure BuildUI;
     procedure ApplyTheme(AKind: TZThemeKind);
-    procedure ApplyLabel(ALabel: TLabel; AColor: TColor; ASize: Integer; ABold: Boolean);
-    procedure SetStatusTag(const AText: string; AKind: Integer);
-    procedure SetBusy(ABusy: Boolean);
+    procedure RefreshThemeControls;
     procedure UpdatePwdState;
     procedure UpdateInfo;
     procedure StepTo(AValue: Integer);
@@ -86,7 +89,8 @@ type
     procedure UpdateProgressView(const AState: string; APercent: Integer);
     procedure StartBuild;
     procedure FinishBuild(AOk: Boolean; const ASum: TZInstallerBuildSummary);
-    procedure HandleStyleButtonClick(Sender: TObject);
+    procedure HandleFormShow(Sender: TObject);
+    procedure HandleStyleChange(Sender: TObject);
     procedure HandleEncryptChange(Sender: TObject);
     procedure HandleBtnBrowseSource(Sender: TObject);
     procedure HandleBtnBrowseOutput(Sender: TObject);
@@ -182,18 +186,18 @@ begin
       begin
         Inc(Copied);
         if Assigned(ALog) then
-          ALog('已复制安装器：' + Names[I]);
+          ALog('Copied installer: ' + Names[I]);
       end
       else
       begin
         Result := False;
         if Assigned(ALog) then
-          ALog('复制安装器失败：' + Names[I]);
+          ALog('Copy installer failed: ' + Names[I]);
       end;
     end;
   end;
   if (Copied = 0) and Assigned(ALog) then
-    ALog('未发现可复制的安装器可执行文件。');
+    ALog('No installer executables found to copy.');
 end;
 
 constructor TBuildWorker.Create(AOwnerForm: TBuildLclForm; const AOptions: TZInstallerBuildOptions;
@@ -272,9 +276,12 @@ begin
   Synchronize(SyncDone);
 end;
 
+{$R *.lfm}
+
 constructor TBuildLclForm.Create(AOwner: TComponent);
 var
-  StyleId, V: string;
+  StyleId, V, S: string;
+  I: Integer;
 begin
   inherited Create(AOwner);
   FStyleKind := DefaultThemeKind;
@@ -282,18 +289,36 @@ begin
   FBusy := False;
   FDone := False;
   FWorker := nil;
-  FStatusText := '就绪';
-  FStatusKind := 0;
 
-  Caption := 'ZInstaller2 Builder · Lazarus + FPC';
-  BorderStyle := bsSingle;
-  BorderIcons := [biSystemMenu, biMinimize];
-  Position := poScreenCenter;
-  ClientWidth := 1000;
-  ClientHeight := 780;
-  KeyPreview := True;
+  Panel1.Caption := '';
+  Label1.Font.Size := 20;
+  Label1.Font.Style := [fsBold];
+  Label2.WordWrap := True;
+  Label2.Width := 780;
+  Label2.Height := 34;
+  Label11.WordWrap := True;
+  Label11.Width := 275;
+  Label11.Height := 190;
 
-  BuildUI;
+  Edit1.Text := '';
+  Edit2.Text := '';
+  Edit3.Text := '';
+  Edit4.Text := '';
+  Edit5.Text := '';
+  Edit5.PasswordChar := '*';
+  CheckBox1.Checked := False;
+  CheckBox2.Checked := True;
+  Memo1.Lines.Clear;
+  Memo1.Font.Name := 'Consolas';
+  Memo1.ReadOnly := True;
+
+  Button1.OnClick := HandleBtnBrowseSource;
+  Button2.OnClick := HandleBtnBrowseOutput;
+  Button3.OnClick := HandleBtnBuild;
+  Button4.OnClick := HandleBtnClose;
+  CheckBox1.OnChange := HandleEncryptChange;
+  ComboBox1.OnChange := HandleStyleChange;
+  OnShow := HandleFormShow;
   OnCloseQuery := HandleCloseQuery;
 
   if GetSwitchValue('style', StyleId) then
@@ -301,13 +326,15 @@ begin
   ApplyTheme(FStyleKind);
 
   if GetSwitchValue('source', V) then
-    FEditSource.Text := V;
+    Edit1.Text := V;
   if GetSwitchValue('output', V) then
-    FEditOutput.Text := V;
+    Edit2.Text := V;
   if GetSwitchValue('software', V) then
-    FEditSoftware.Text := V;
+    Edit3.Text := V;
   if GetSwitchValue('folder', V) then
-    FEditFolder.Text := V;
+    Edit4.Text := V;
+  if GetSwitchValue('password', S) then
+    Edit5.Text := S;
   UpdateInfo;
 
   FSmokeTimer := TTimer.Create(Self);
@@ -334,591 +361,76 @@ begin
   inherited Destroy;
 end;
 
-procedure TBuildLclForm.BuildUI;
-var
-  I: Integer;
+procedure TBuildLclForm.RefreshThemeControls;
 begin
-  FHeader := TZHeroHeader.Create(Self);
-  FHeader.Parent := Self;
-  FHeader.SetBounds(0, 0, ClientWidth, 156);
-
-  FCardMain := TZPaintPanel.Create(Self);
-  FCardMain.Parent := Self;
-  FCardMain.SetBounds(24, 176, 640, 500);
-
-  FCardSide := TZPaintPanel.Create(Self);
-  FCardSide.Parent := Self;
-  FCardSide.SetBounds(680, 176, 296, 500);
-
-  FLblSectionTitle := TLabel.Create(Self);
-  FLblSectionTitle.Parent := FCardMain;
-  FLblSectionTitle.AutoSize := False;
-  FLblSectionTitle.Caption := '打包配置';
-  FLblSectionTitle.SetBounds(22, 12, 300, 26);
-
-  FLblSectionHint := TLabel.Create(Self);
-  FLblSectionHint.Parent := FCardMain;
-  FLblSectionHint.AutoSize := False;
-  FLblSectionHint.Caption := '选择源目录与输出目录，生成 ZDB2 安装包与 zInstall2.conf。';
-  FLblSectionHint.SetBounds(22, 38, 590, 18);
-
-  FLblSourceCaption := TLabel.Create(Self);
-  FLblSourceCaption.Parent := FCardMain;
-  FLblSourceCaption.AutoSize := False;
-  FLblSourceCaption.Caption := '源目录 · Source';
-  FLblSourceCaption.SetBounds(22, 60, 300, 16);
-
-  FShellSource := TZPaintPanel.Create(Self);
-  FShellSource.Parent := FCardMain;
-  FShellSource.SetBounds(22, 78, 596, 36);
-
-  FEditSource := TEdit.Create(Self);
-  FEditSource.Parent := FShellSource;
-  FEditSource.BorderStyle := bsNone;
-  FEditSource.SetBounds(12, 6, 470, 24);
-  FEditSource.Text := '';
-
-  FBtnBrowseSource := TZFlatButton.Create(Self);
-  FBtnBrowseSource.Parent := FShellSource;
-  FBtnBrowseSource.SetBounds(488, 4, 96, 28);
-  FBtnBrowseSource.Caption := '浏览…';
-  FBtnBrowseSource.OnClick := HandleBtnBrowseSource;
-
-  FLblOutputCaption := TLabel.Create(Self);
-  FLblOutputCaption.Parent := FCardMain;
-  FLblOutputCaption.AutoSize := False;
-  FLblOutputCaption.Caption := '输出目录 · Output';
-  FLblOutputCaption.SetBounds(22, 122, 300, 16);
-
-  FShellOutput := TZPaintPanel.Create(Self);
-  FShellOutput.Parent := FCardMain;
-  FShellOutput.SetBounds(22, 140, 596, 36);
-
-  FEditOutput := TEdit.Create(Self);
-  FEditOutput.Parent := FShellOutput;
-  FEditOutput.BorderStyle := bsNone;
-  FEditOutput.SetBounds(12, 6, 470, 24);
-  FEditOutput.Text := '';
-
-  FBtnBrowseOutput := TZFlatButton.Create(Self);
-  FBtnBrowseOutput.Parent := FShellOutput;
-  FBtnBrowseOutput.SetBounds(488, 4, 96, 28);
-  FBtnBrowseOutput.Caption := '浏览…';
-  FBtnBrowseOutput.OnClick := HandleBtnBrowseOutput;
-
-  FLblSoftwareCaption := TLabel.Create(Self);
-  FLblSoftwareCaption.Parent := FCardMain;
-  FLblSoftwareCaption.AutoSize := False;
-  FLblSoftwareCaption.Caption := '软件名称 · Software';
-  FLblSoftwareCaption.SetBounds(22, 184, 300, 16);
-
-  FShellSoftware := TZPaintPanel.Create(Self);
-  FShellSoftware.Parent := FCardMain;
-  FShellSoftware.SetBounds(22, 202, 340, 36);
-
-  FEditSoftware := TEdit.Create(Self);
-  FEditSoftware.Parent := FShellSoftware;
-  FEditSoftware.BorderStyle := bsNone;
-  FEditSoftware.SetBounds(12, 6, 316, 24);
-  FEditSoftware.Text := '';
-
-  FLblFolderCaption := TLabel.Create(Self);
-  FLblFolderCaption.Parent := FCardMain;
-  FLblFolderCaption.AutoSize := False;
-  FLblFolderCaption.Caption := '默认安装目录 · Folder';
-  FLblFolderCaption.SetBounds(378, 184, 240, 16);
-
-  FShellFolder := TZPaintPanel.Create(Self);
-  FShellFolder.Parent := FCardMain;
-  FShellFolder.SetBounds(378, 202, 240, 36);
-
-  FEditFolder := TEdit.Create(Self);
-  FEditFolder.Parent := FShellFolder;
-  FEditFolder.BorderStyle := bsNone;
-  FEditFolder.SetBounds(12, 6, 216, 24);
-  FEditFolder.Text := '';
-
-  FChkEncrypt := TZCheckBox.Create(Self);
-  FChkEncrypt.Parent := FCardMain;
-  FChkEncrypt.SetBounds(22, 250, 200, 26);
-  FChkEncrypt.Caption := '加密安装包 (.POX2)';
-  FChkEncrypt.OnChange := HandleEncryptChange;
-
-  FChkCopy := TZCheckBox.Create(Self);
-  FChkCopy.Parent := FCardMain;
-  FChkCopy.SetBounds(378, 250, 240, 26);
-  FChkCopy.Caption := '复制安装器到输出目录';
-  FChkCopy.Checked := True;
-
-  FLblPwdCaption := TLabel.Create(Self);
-  FLblPwdCaption.Parent := FCardMain;
-  FLblPwdCaption.AutoSize := False;
-  FLblPwdCaption.Caption := '压缩密码 · Password';
-  FLblPwdCaption.SetBounds(22, 280, 300, 16);
-
-  FShellPwd := TZPaintPanel.Create(Self);
-  FShellPwd.Parent := FCardMain;
-  FShellPwd.SetBounds(22, 298, 340, 36);
-
-  FEditPwd := TEdit.Create(Self);
-  FEditPwd.Parent := FShellPwd;
-  FEditPwd.BorderStyle := bsNone;
-  FEditPwd.PasswordChar := '*';
-  FEditPwd.SetBounds(12, 6, 316, 24);
-  FEditPwd.Text := '';
-
-  FLblCopyNote := TLabel.Create(Self);
-  FLblCopyNote.Parent := FCardMain;
-  FLblCopyNote.AutoSize := False;
-  FLblCopyNote.WordWrap := True;
-  FLblCopyNote.Caption := '同目录存在 LCL / FMX / VCL 安装器时，会一并复制到输出目录。';
-  FLblCopyNote.SetBounds(378, 280, 240, 46);
-
-  FLblStatus := TLabel.Create(Self);
-  FLblStatus.Parent := FCardMain;
-  FLblStatus.AutoSize := False;
-  FLblStatus.Caption := '等待开始打包';
-  FLblStatus.SetBounds(22, 348, 450, 18);
-
-  FLblProgressText := TLabel.Create(Self);
-  FLblProgressText.Parent := FCardMain;
-  FLblProgressText.AutoSize := False;
-  FLblProgressText.Alignment := taRightJustify;
-  FLblProgressText.Caption := '0%';
-  FLblProgressText.SetBounds(500, 348, 118, 18);
-
-  FProgress := TZProgressBar.Create(Self);
-  FProgress.Parent := FCardMain;
-  FProgress.SetBounds(22, 372, 596, 12);
-
-  FLblLogTitle := TLabel.Create(Self);
-  FLblLogTitle.Parent := FCardMain;
-  FLblLogTitle.AutoSize := False;
-  FLblLogTitle.Caption := '打包日志';
-  FLblLogTitle.SetBounds(22, 398, 200, 18);
-
-  FLblLogHint := TLabel.Create(Self);
-  FLblLogHint.Parent := FCardMain;
-  FLblLogHint.AutoSize := False;
-  FLblLogHint.Alignment := taRightJustify;
-  FLblLogHint.Caption := 'LIVE LOG · UTF-8';
-  FLblLogHint.SetBounds(410, 398, 208, 18);
-
-  FLogShell := TZPaintPanel.Create(Self);
-  FLogShell.Parent := FCardMain;
-  FLogShell.SetBounds(22, 418, 596, 60);
-
-  FMemoLog := TMemo.Create(Self);
-  FMemoLog.Parent := FLogShell;
-  FMemoLog.SetBounds(10, 7, 576, 46);
-  FMemoLog.BorderStyle := bsNone;
-  FMemoLog.ReadOnly := True;
-  FMemoLog.ScrollBars := ssNone;
-  FMemoLog.WordWrap := False;
-  FMemoLog.Lines.Clear;
-
-  FLblFlowTitle := TLabel.Create(Self);
-  FLblFlowTitle.Parent := FCardSide;
-  FLblFlowTitle.AutoSize := False;
-  FLblFlowTitle.Caption := 'BUILD FLOW';
-  FLblFlowTitle.SetBounds(20, 16, 200, 16);
-
-  FStepList := TZStepList.Create(Self);
-  FStepList.Parent := FCardSide;
-  FStepList.SetBounds(16, 38, 264, 170);
-  FStepList.SetStep(0, '扫描源目录', '收集文件并规划安装包');
-  FStepList.SetStep(1, '压缩编码', '写入 ZDB2 .OX2 / .POX2');
-  FStepList.SetStep(2, '校验与配置', '生成 MD5 与 zInstall2.conf');
-
-  FTagStatus := TZTag.Create(Self);
-  FTagStatus.Parent := FCardSide;
-  FTagStatus.SetBounds(20, 214, 96, 26);
-
-  FLblInfo := TLabel.Create(Self);
-  FLblInfo.Parent := FCardSide;
-  FLblInfo.AutoSize := False;
-  FLblInfo.WordWrap := True;
-  FLblInfo.Caption := '选择源目录与输出目录后开始打包。';
-  FLblInfo.SetBounds(20, 250, 256, 88);
-
-  FLblThemeTitle := TLabel.Create(Self);
-  FLblThemeTitle.Parent := FCardSide;
-  FLblThemeTitle.AutoSize := False;
-  FLblThemeTitle.Caption := '界面风格 · THEME';
-  FLblThemeTitle.SetBounds(20, 346, 200, 16);
-
-  for I := 0 to ThemeCount - 1 do
-  begin
-    FStyleButtons[I] := TZFlatButton.Create(Self);
-    FStyleButtons[I].Parent := FCardSide;
-    FStyleButtons[I].SetBounds(20 + (I mod 2) * 132, 364 + (I div 2) * 34, 124, 28);
-    FStyleButtons[I].Caption := ThemeDisplayName(ThemeKindByIndex(I));
-    FStyleButtons[I].Font.Size := 9;
-    FStyleButtons[I].Tag := I;
-    FStyleButtons[I].OnClick := HandleStyleButtonClick;
-  end;
-
-  FLblThemeNote := TLabel.Create(Self);
-  FLblThemeNote.Parent := FCardSide;
-  FLblThemeNote.AutoSize := False;
-  FLblThemeNote.WordWrap := True;
-  FLblThemeNote.Caption := '';
-  FLblThemeNote.SetBounds(20, 432, 256, 20);
-
-  FLblCaps := TLabel.Create(Self);
-  FLblCaps.Parent := FCardSide;
-  FLblCaps.AutoSize := False;
-  FLblCaps.WordWrap := True;
-  FLblCaps.Caption := 'ZDB2 安装包 · 2 线程 · 块大小 64 KB' + LineEnding +
-    '输出 zInstall2.conf + 安装包文件';
-  FLblCaps.SetBounds(20, 456, 256, 36);
-
-  FLblFoot := TLabel.Create(Self);
-  FLblFoot.Parent := Self;
-  FLblFoot.AutoSize := False;
-  FLblFoot.Caption := 'Lazarus 4.x / FPC 3.2 · LCL 原生打包器 · 支持 4 套主题与命令行 --build';
-  FLblFoot.SetBounds(28, 726, 660, 18);
-
-  FBtnBuild := TZFlatButton.Create(Self);
-  FBtnBuild.Parent := Self;
-  FBtnBuild.SetBounds(754, 712, 122, 42);
-  FBtnBuild.Caption := '开始打包';
-  FBtnBuild.OnClick := HandleBtnBuild;
-
-  FBtnClose := TZFlatButton.Create(Self);
-  FBtnClose.Parent := Self;
-  FBtnClose.SetBounds(894, 712, 82, 42);
-  FBtnClose.Caption := '退出';
-  FBtnClose.OnClick := HandleBtnClose;
-
-  FEditPwd.Enabled := False;
-end;
-
-procedure TBuildLclForm.ApplyLabel(ALabel: TLabel; AColor: TColor; ASize: Integer; ABold: Boolean);
-begin
-  ALabel.Transparent := False;
-  ALabel.Color := AColor;
-  ALabel.Font.Name := FTheme.BodyFont;
-  ALabel.Font.Size := ASize;
-  if ABold then
-    ALabel.Font.Style := [fsBold]
-  else
-    ALabel.Font.Style := [];
-  ALabel.Font.Color := FTheme.Text;
+  Color := FTheme.Background;
+  Font.Color := FTheme.Text;
+  Panel1.Color := FTheme.Card;
+  Label1.Font.Color := FTheme.Accent;
+  Label2.Font.Color := FTheme.TextMuted;
+  Label10.Font.Color := FTheme.TextMuted;
+  Label11.Font.Color := FTheme.TextMuted;
+  Edit1.Color := FTheme.InputBg;
+  Edit2.Color := FTheme.InputBg;
+  Edit3.Color := FTheme.InputBg;
+  Edit4.Color := FTheme.InputBg;
+  Edit5.Color := FTheme.InputBg;
+  Edit1.Font.Color := FTheme.Text;
+  Edit2.Font.Color := FTheme.Text;
+  Edit3.Font.Color := FTheme.Text;
+  Edit4.Font.Color := FTheme.Text;
+  Edit5.Font.Color := FTheme.Text;
+  ComboBox1.Color := FTheme.InputBg;
+  ComboBox1.Font.Color := FTheme.Text;
+  Memo1.Color := FTheme.LogBg;
+  Memo1.Font.Color := FTheme.LogText;
+  Button3.Font.Style := [fsBold];
+  Button3.Font.Color := FTheme.Accent;
 end;
 
 procedure TBuildLclForm.ApplyTheme(AKind: TZThemeKind);
-var
-  I: Integer;
-  Kind: TZThemeKind;
 begin
   FStyleKind := AKind;
   FTheme := GetTheme(AKind);
   FThemeGuard := True;
   try
-    Color := FTheme.Background;
-    Font.Name := FTheme.BodyFont;
-    Font.Size := 10;
-    Font.Color := FTheme.Text;
-
-    FHeader.SetThemeData(FTheme);
-    FHeader.SetContent('ZInstaller2 Builder',
-      'Lazarus + FPC · 可视化 ZDB2 打包工作台',
-      'Z INSTALLER 2.0  ·  BUILDER',
-      'STYLE · ' + FTheme.DisplayName);
-
-    FCardMain.BehindColor := FTheme.Background;
-    FCardMain.FillColor := FTheme.Card;
-    FCardMain.BorderColor := FTheme.CardBorder;
-    FCardMain.BorderWidth := 1;
-    FCardMain.Radius := FTheme.Radius;
-    FCardMain.Invalidate;
-
-    FCardSide.BehindColor := FTheme.Background;
-    FCardSide.FillColor := FTheme.Card;
-    FCardSide.BorderColor := FTheme.CardBorder;
-    FCardSide.BorderWidth := 1;
-    FCardSide.Radius := FTheme.Radius;
-    FCardSide.Invalidate;
-
-    ApplyLabel(FLblSectionTitle, FTheme.Card, 14, True);
-    ApplyLabel(FLblSectionHint, FTheme.Card, 9, False);
-    FLblSectionHint.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblSourceCaption, FTheme.Card, 9, True);
-    FLblSourceCaption.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblOutputCaption, FTheme.Card, 9, True);
-    FLblOutputCaption.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblSoftwareCaption, FTheme.Card, 9, True);
-    FLblSoftwareCaption.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblFolderCaption, FTheme.Card, 9, True);
-    FLblFolderCaption.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblPwdCaption, FTheme.Card, 9, True);
-    FLblPwdCaption.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblCopyNote, FTheme.Card, 8, False);
-    FLblCopyNote.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblStatus, FTheme.Card, 9, False);
-    FLblStatus.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblProgressText, FTheme.Card, 9, True);
-    FLblProgressText.Font.Color := FTheme.Accent;
-    ApplyLabel(FLblLogTitle, FTheme.Card, 10, True);
-    ApplyLabel(FLblLogHint, FTheme.Card, 8, True);
-    FLblLogHint.Font.Color := FTheme.TextMuted;
-
-    FShellSource.BehindColor := FTheme.Card;
-    FShellSource.FillColor := FTheme.InputBg;
-    FShellSource.BorderColor := FTheme.InputBorder;
-    FShellSource.BorderWidth := 1;
-    FShellSource.Radius := 8;
-    FShellSource.Invalidate;
-    FShellOutput.BehindColor := FTheme.Card;
-    FShellOutput.FillColor := FTheme.InputBg;
-    FShellOutput.BorderColor := FTheme.InputBorder;
-    FShellOutput.BorderWidth := 1;
-    FShellOutput.Radius := 8;
-    FShellOutput.Invalidate;
-    FShellSoftware.BehindColor := FTheme.Card;
-    FShellSoftware.FillColor := FTheme.InputBg;
-    FShellSoftware.BorderColor := FTheme.InputBorder;
-    FShellSoftware.BorderWidth := 1;
-    FShellSoftware.Radius := 8;
-    FShellSoftware.Invalidate;
-    FShellFolder.BehindColor := FTheme.Card;
-    FShellFolder.FillColor := FTheme.InputBg;
-    FShellFolder.BorderColor := FTheme.InputBorder;
-    FShellFolder.BorderWidth := 1;
-    FShellFolder.Radius := 8;
-    FShellFolder.Invalidate;
-    FShellPwd.BehindColor := FTheme.Card;
-    FShellPwd.FillColor := FTheme.InputBg;
-    FShellPwd.BorderColor := FTheme.InputBorder;
-    FShellPwd.BorderWidth := 1;
-    FShellPwd.Radius := 8;
-    FShellPwd.Invalidate;
-
-    FEditSource.Color := FTheme.InputBg;
-    FEditOutput.Color := FTheme.InputBg;
-    FEditSoftware.Color := FTheme.InputBg;
-    FEditFolder.Color := FTheme.InputBg;
-    FEditPwd.Color := FTheme.InputBg;
-    FEditSource.Font.Name := FTheme.BodyFont;
-    FEditSource.Font.Size := 10;
-    FEditSource.Font.Color := FTheme.Text;
-    FEditOutput.Font.Name := FTheme.BodyFont;
-    FEditOutput.Font.Size := 10;
-    FEditOutput.Font.Color := FTheme.Text;
-    FEditSoftware.Font.Name := FTheme.BodyFont;
-    FEditSoftware.Font.Size := 10;
-    FEditSoftware.Font.Color := FTheme.Text;
-    FEditFolder.Font.Name := FTheme.BodyFont;
-    FEditFolder.Font.Size := 10;
-    FEditFolder.Font.Color := FTheme.Text;
-    FEditPwd.Font.Name := FTheme.BodyFont;
-    FEditPwd.Font.Size := 10;
-    FEditPwd.Font.Color := FTheme.Text;
-
-    FBtnBrowseSource.Font.Name := FTheme.BodyFont;
-    FBtnBrowseSource.Font.Size := 9;
-    FBtnBrowseSource.Configure(zbSecondary, FTheme, FTheme.InputBg);
-    FBtnBrowseOutput.Font.Name := FTheme.BodyFont;
-    FBtnBrowseOutput.Font.Size := 9;
-    FBtnBrowseOutput.Configure(zbSecondary, FTheme, FTheme.InputBg);
-
-    FChkEncrypt.BehindColor := FTheme.Card;
-    FChkEncrypt.BoxColor := FTheme.InputBg;
-    FChkEncrypt.BorderColor := FTheme.InputBorder;
-    FChkEncrypt.CheckColor := FTheme.Accent;
-    FChkEncrypt.TextColor := FTheme.Text;
-    FChkEncrypt.DisabledTextColor := FTheme.TextMuted;
-    FChkEncrypt.Radius := 4;
-    FChkEncrypt.Font.Name := FTheme.BodyFont;
-    FChkEncrypt.Font.Size := 9;
-    FChkEncrypt.Invalidate;
-    FChkCopy.BehindColor := FTheme.Card;
-    FChkCopy.BoxColor := FTheme.InputBg;
-    FChkCopy.BorderColor := FTheme.InputBorder;
-    FChkCopy.CheckColor := FTheme.Accent;
-    FChkCopy.TextColor := FTheme.Text;
-    FChkCopy.DisabledTextColor := FTheme.TextMuted;
-    FChkCopy.Radius := 4;
-    FChkCopy.Font.Name := FTheme.BodyFont;
-    FChkCopy.Font.Size := 9;
-    FChkCopy.Invalidate;
-
-    FProgress.BehindColor := FTheme.Card;
-    FProgress.TrackColor := FTheme.ProgressTrack;
-    FProgress.FillColor := FTheme.ProgressFill;
-    FProgress.FillColor2 := FTheme.ProgressFill2;
-    FProgress.Radius := 6;
-    FProgress.Invalidate;
-
-    FLogShell.BehindColor := FTheme.Card;
-    FLogShell.FillColor := FTheme.LogBg;
-    FLogShell.BorderColor := FTheme.CardBorder;
-    FLogShell.BorderWidth := 1;
-    FLogShell.Radius := 8;
-    FLogShell.Invalidate;
-    FMemoLog.Color := FTheme.LogBg;
-    FMemoLog.Font.Name := FTheme.LogFont;
-    FMemoLog.Font.Size := 9;
-    FMemoLog.Font.Color := FTheme.LogText;
-
-    ApplyLabel(FLblFlowTitle, FTheme.Card, 8, True);
-    FLblFlowTitle.Font.Color := FTheme.TextMuted;
-    FStepList.BehindColor := FTheme.Card;
-    FStepList.AccentColor := FTheme.Accent;
-    FStepList.AccentSoftColor := FTheme.AccentSoft;
-    FStepList.AccentTextColor := FTheme.AccentText;
-    FStepList.TextColor := FTheme.Text;
-    FStepList.MutedColor := FTheme.TextMuted;
-    FStepList.LineColor := FTheme.CardBorder;
-    FStepList.TitleFontName := FTheme.TitleFont;
-    FStepList.BodyFontName := FTheme.BodyFont;
-    FStepList.Invalidate;
-
-    ApplyLabel(FLblInfo, FTheme.Card, 9, False);
-    FLblInfo.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblThemeTitle, FTheme.Card, 8, True);
-    FLblThemeTitle.Font.Color := FTheme.TextMuted;
-    for I := 0 to ThemeCount - 1 do
-    begin
-      Kind := ThemeKindByIndex(I);
-      FStyleButtons[I].Caption := ThemeDisplayName(Kind);
-      FStyleButtons[I].Font.Name := FTheme.BodyFont;
-      FStyleButtons[I].Font.Size := 9;
-      FStyleButtons[I].Tag := I;
-      if Kind = FStyleKind then
-        FStyleButtons[I].Configure(zbPrimary, FTheme, FTheme.Card)
-      else
-        FStyleButtons[I].Configure(zbSecondary, FTheme, FTheme.Card);
-      FStyleButtons[I].Invalidate;
-    end;
-    ApplyLabel(FLblThemeNote, FTheme.Card, 8, False);
-    FLblThemeNote.Font.Color := FTheme.TextMuted;
-    FLblThemeNote.Caption := FTheme.Tagline;
-    ApplyLabel(FLblCaps, FTheme.Card, 8, False);
-    FLblCaps.Font.Color := FTheme.TextMuted;
-
-    ApplyLabel(FLblFoot, FTheme.Background, 9, False);
-    FLblFoot.Font.Color := FTheme.TextMuted;
-
-    FBtnBuild.Font.Name := FTheme.BodyFont;
-    FBtnBuild.Font.Size := 10;
-    FBtnBuild.Configure(zbPrimary, FTheme, FTheme.Background);
-    FBtnClose.Font.Name := FTheme.BodyFont;
-    FBtnClose.Font.Size := 10;
-    FBtnClose.Configure(zbSecondary, FTheme, FTheme.Background);
-
-    SetStatusTag(FStatusText, FStatusKind);
-    UpdatePwdState;
+    RefreshThemeControls;
+    Label11.Caption := 'Click path: choose Source and Output folders, fill optional fields, select Theme, click Start Build, then Close.' + LineEnding + FTheme.Tagline;
   finally
     FThemeGuard := False;
   end;
-  Invalidate;
-end;
-
-procedure TBuildLclForm.SetStatusTag(const AText: string; AKind: Integer);
-var
-  Fill, Brd, Txt, Dot: TColor;
-begin
-  FStatusText := AText;
-  FStatusKind := AKind;
-  case AKind of
-    1:
-      begin
-        Fill := FTheme.AccentSoft;
-        Brd := BlendColor(FTheme.AccentSoft, FTheme.Accent, 55);
-        Txt := FTheme.Text;
-        Dot := FTheme.Accent;
-      end;
-    2:
-      begin
-        Fill := BlendColor(FTheme.Success, FTheme.Card, 78);
-        Brd := FTheme.Success;
-        Txt := FTheme.Text;
-        Dot := FTheme.Success;
-      end;
-    3:
-      begin
-        Fill := BlendColor(FTheme.Danger, FTheme.Card, 80);
-        Brd := FTheme.Danger;
-        Txt := FTheme.Text;
-        Dot := FTheme.Danger;
-      end;
-    4:
-      begin
-        Fill := BlendColor(FTheme.Warning, FTheme.Card, 80);
-        Brd := FTheme.Warning;
-        Txt := FTheme.Text;
-        Dot := FTheme.Warning;
-      end;
-  else
-    Fill := FTheme.SurfaceAlt;
-    Brd := FTheme.CardBorder;
-    Txt := FTheme.TextMuted;
-    Dot := FTheme.TextMuted;
-  end;
-  FTagStatus.BehindColor := FTheme.Card;
-  FTagStatus.FillColor := Fill;
-  FTagStatus.BorderColor := Brd;
-  FTagStatus.TextColor := Txt;
-  FTagStatus.DotColor := Dot;
-  FTagStatus.Radius := 12;
-  FTagStatus.Font.Name := FTheme.BodyFont;
-  FTagStatus.Font.Size := 9;
-  FTagStatus.Font.Style := [fsBold];
-  FTagStatus.SetCaption(AText);
+  UpdatePwdState;
+  UpdateInfo;
 end;
 
 procedure TBuildLclForm.UpdatePwdState;
 begin
-  FEditPwd.Enabled := FChkEncrypt.Checked and (not FBusy);
-  FShellPwd.FillColor := FTheme.InputBg;
-  FShellPwd.Invalidate;
+  Edit5.Enabled := CheckBox1.Checked and (not FBusy);
 end;
 
 procedure TBuildLclForm.UpdateInfo;
 var
   S, O, SW: string;
 begin
-  S := Trim(FEditSource.Text);
-  O := Trim(FEditOutput.Text);
-  SW := Trim(FEditSoftware.Text);
-  if S = '' then
-    FLblInfo.Caption := '选择源目录与输出目录后开始打包。'
-  else
-    FLblInfo.Caption := '源目录：' + S + LineEnding +
-      '输出目录：' + O + LineEnding +
-      '软件名称：' + SW;
-end;
-
-procedure TBuildLclForm.SetBusy(ABusy: Boolean);
-var
-  I: Integer;
-begin
-  FBusy := ABusy;
-  FEditSource.Enabled := not ABusy;
-  FEditOutput.Enabled := not ABusy;
-  FEditSoftware.Enabled := not ABusy;
-  FEditFolder.Enabled := not ABusy;
-  FBtnBrowseSource.Enabled := not ABusy;
-  FBtnBrowseOutput.Enabled := not ABusy;
-  FChkEncrypt.Enabled := not ABusy;
-  FChkCopy.Enabled := not ABusy;
-  for I := 0 to ThemeCount - 1 do
-    FStyleButtons[I].Enabled := not ABusy;
-  FBtnClose.Enabled := not ABusy;
-  FBtnBuild.Enabled := True;
-  UpdatePwdState;
+  S := Trim(Edit1.Text);
+  O := Trim(Edit2.Text);
+  SW := Trim(Edit3.Text);
+  Label11.Caption := 'Click path: choose Source and Output folders, fill optional fields, select Theme, click Start Build, then Close.' + LineEnding + FTheme.Tagline;
+  if S <> '' then
+  begin
+    Label11.Caption := Label11.Caption + LineEnding + LineEnding + 'Source: ' + S + LineEnding +
+      'Output: ' + O + LineEnding + 'Software: ' + SW;
+  end;
 end;
 
 procedure TBuildLclForm.StepTo(AValue: Integer);
 begin
-  FStepList.SetActive(AValue);
+  Label9.Caption := Format('Build log (step %d/4 - LIVE UTF-8)', [AValue]);
 end;
 
 procedure TBuildLclForm.AppendLogLine(const AText: string);
 begin
-  FMemoLog.Lines.Add(AText);
+  Memo1.Lines.Add(AText);
 end;
 
 procedure TBuildLclForm.UpdateProgressView(const AState: string; APercent: Integer);
@@ -930,15 +442,11 @@ begin
     P := 0
   else if P > 100 then
     P := 100;
-  FProgress.Value := P;
-  FProgress.Invalidate;
-  FLblProgressText.Caption := IntToStr(P) + '%';
-  if Trim(AState) <> '' then
-    FLblStatus.Caption := AState;
+  Label8.Caption := Format('Progress %d%% - %s', [P, AState]);
   if P >= 80 then
-    StepTo(3)
+    StepTo(4)
   else if P >= 25 then
-    StepTo(2)
+    StepTo(3)
   else
     StepTo(1);
 end;
@@ -955,37 +463,34 @@ begin
     Close;
     Exit;
   end;
-  Src := Trim(FEditSource.Text);
-  OutDir := Trim(FEditOutput.Text);
-  Software := Trim(FEditSoftware.Text);
-  Folder := Trim(FEditFolder.Text);
+  Src := Trim(Edit1.Text);
+  OutDir := Trim(Edit2.Text);
+  Software := Trim(Edit3.Text);
+  Folder := Trim(Edit4.Text);
   if Src = '' then
   begin
-    SetStatusTag('缺少源目录', 4);
-    FLblStatus.Caption := '请选择源目录';
+    Label8.Caption := 'Missing source folder.';
     Exit;
   end;
   if not DirectoryExists(Src) then
   begin
-    SetStatusTag('源目录无效', 3);
-    FLblStatus.Caption := '源目录不存在：' + Src;
+    Label8.Caption := 'Source folder does not exist: ' + Src;
     AppendLogLine('ERROR: 源目录不存在：' + Src);
     Exit;
   end;
   if OutDir = '' then
   begin
     OutDir := Src;
-    FEditOutput.Text := OutDir;
+    Edit2.Text := OutDir;
   end;
   if Software = '' then
   begin
     Software := ExtractFileName(ExcludeTrailingPathDelimiter(ExpandFileName(Src)));
-    FEditSoftware.Text := Software;
+    Edit3.Text := Software;
   end;
-  if FChkEncrypt.Checked and (Trim(FEditPwd.Text) = '') then
+  if CheckBox1.Checked and (Trim(Edit5.Text) = '') then
   begin
-    SetStatusTag('缺少密码', 4);
-    FLblStatus.Caption := '加密打包需要填写压缩密码';
+    Label8.Caption := 'Password is required for encrypted packages.';
     Exit;
   end;
   UpdateInfo;
@@ -995,25 +500,33 @@ begin
   Opt.OutputDir := OutDir;
   Opt.Software := Software;
   Opt.DefaultFolder := Folder;
-  Opt.Password := Trim(FEditPwd.Text);
-  Opt.Encrypt := FChkEncrypt.Checked;
+  Opt.Password := Trim(Edit5.Text);
+  Opt.Encrypt := CheckBox1.Checked;
   Opt.Threads := 2;
   Opt.ChunkSize := 1024 * 1024;
   Opt.BlockSize := 64;
 
   FDone := False;
-  FProgress.Value := 0;
-  FLblProgressText.Caption := '0%';
-  FLblStatus.Caption := '正在准备打包…';
-  FMemoLog.Lines.Clear;
-  SetStatusTag('打包中', 1);
+  Label8.Caption := 'Preparing build...';
+  Memo1.Lines.Clear;
   StepTo(1);
-  SetBusy(True);
-  FBtnBuild.Caption := '打包中…';
-  FBtnBuild.Enabled := False;
+  FBusy := True;
+  Edit1.Enabled := False;
+  Edit2.Enabled := False;
+  Edit3.Enabled := False;
+  Edit4.Enabled := False;
+  Button1.Enabled := False;
+  Button2.Enabled := False;
+  CheckBox1.Enabled := False;
+  CheckBox2.Enabled := False;
+  ComboBox1.Enabled := False;
+  Button4.Enabled := False;
+  Button3.Caption := 'Building...';
+  Button3.Enabled := False;
+  UpdatePwdState;
   AppendLogLine('开始打包：' + Src);
   AppendLogLine('输出目录：' + OutDir + ' · 软件：' + Software);
-  FWorker := TBuildWorker.Create(Self, Opt, FChkCopy.Checked);
+  FWorker := TBuildWorker.Create(Self, Opt, CheckBox2.Checked);
   FWorker.Start;
 end;
 
@@ -1021,47 +534,58 @@ procedure TBuildLclForm.FinishBuild(AOk: Boolean; const ASum: TZInstallerBuildSu
 begin
   FWorker := nil;
   FBusy := False;
-  SetBusy(False);
+  Edit1.Enabled := True;
+  Edit2.Enabled := True;
+  Edit3.Enabled := True;
+  Edit4.Enabled := True;
+  Button1.Enabled := True;
+  Button2.Enabled := True;
+  CheckBox1.Enabled := True;
+  CheckBox2.Enabled := True;
+  ComboBox1.Enabled := True;
+  Button4.Enabled := True;
+  UpdatePwdState;
   if AOk then
   begin
     FDone := True;
-    FProgress.Value := 100;
-    FLblProgressText.Caption := '100%';
-    FLblStatus.Caption := Format('打包完成 · %d 个包 / %d 个文件', [ASum.PackageCount, ASum.FileCount]);
+    Label8.Caption := Format('Build complete: %d package(s), %d file(s)', [ASum.PackageCount, ASum.FileCount]);
     StepTo(4);
-    SetStatusTag('打包完成', 2);
     AppendLogLine(Format('RESULT: PASS packages=%d files=%d', [ASum.PackageCount, ASum.FileCount]));
     if ASum.ConfigFile <> '' then
       AppendLogLine('配置：' + ASum.ConfigFile);
-    FLblInfo.Caption := '输出目录：' + Trim(FEditOutput.Text) + LineEnding +
-      '安装包：' + IntToStr(ASum.PackageCount) + ' 个' + LineEnding +
-      '文件：' + IntToStr(ASum.FileCount) + ' 个';
-    FBtnBuild.Caption := '完成';
-    FBtnBuild.Enabled := True;
+    Button3.Caption := '完成';
+    Button3.Enabled := True;
   end
   else
   begin
     FDone := False;
-    SetStatusTag('打包失败', 3);
-    FLblStatus.Caption := '失败：' + ASum.ErrorMessage;
+    Label8.Caption := 'Build failed: ' + ASum.ErrorMessage;
     StepTo(2);
     AppendLogLine('RESULT: FAIL');
     AppendLogLine('ERROR: ' + ASum.ErrorMessage);
-    FBtnBuild.Caption := '重试打包';
-    FBtnBuild.Enabled := True;
+    Button3.Caption := 'Retry Build';
+    Button3.Enabled := True;
   end;
-  FBtnClose.Enabled := True;
 end;
 
-procedure TBuildLclForm.HandleStyleButtonClick(Sender: TObject);
+procedure TBuildLclForm.HandleFormShow(Sender: TObject);
 var
-  Idx: Integer;
+  I: Integer;
+begin
+  if ComboBox1.Items.Count = 0 then
+  begin
+    for I := 0 to ThemeCount - 1 do
+      ComboBox1.Items.Add(ThemeDisplayName(ThemeKindByIndex(I)));
+    ComboBox1.ItemIndex := ThemeIndexByKind(FStyleKind);
+  end;
+end;
+
+procedure TBuildLclForm.HandleStyleChange(Sender: TObject);
 begin
   if FThemeGuard or FBusy then
     Exit;
-  Idx := (Sender as TZFlatButton).Tag;
-  if (Idx >= 0) and (Idx < ThemeCount) then
-    ApplyTheme(ThemeKindByIndex(Idx));
+  if (ComboBox1.ItemIndex >= 0) and (ComboBox1.ItemIndex < ThemeCount) then
+    ApplyTheme(ThemeKindByIndex(ComboBox1.ItemIndex));
 end;
 
 procedure TBuildLclForm.HandleEncryptChange(Sender: TObject);
@@ -1077,14 +601,14 @@ begin
     Exit;
   Dlg := TSelectDirectoryDialog.Create(Self);
   try
-    Dlg.Title := '选择源目录';
-    if DirectoryExists(Trim(FEditSource.Text)) then
-      Dlg.InitialDir := Trim(FEditSource.Text);
+    Dlg.Title := 'Select source folder';
+    if DirectoryExists(Trim(Edit1.Text)) then
+      Dlg.InitialDir := Trim(Edit1.Text);
     if Dlg.Execute then
     begin
-      FEditSource.Text := Dlg.FileName;
-      if Trim(FEditSoftware.Text) = '' then
-        FEditSoftware.Text := ExtractFileName(ExcludeTrailingPathDelimiter(Dlg.FileName));
+      Edit1.Text := Dlg.FileName;
+      if Trim(Edit3.Text) = '' then
+        Edit3.Text := ExtractFileName(ExcludeTrailingPathDelimiter(Dlg.FileName));
       UpdateInfo;
     end;
   finally
@@ -1100,14 +624,14 @@ begin
     Exit;
   Dlg := TSelectDirectoryDialog.Create(Self);
   try
-    Dlg.Title := '选择输出目录';
-    if DirectoryExists(Trim(FEditOutput.Text)) then
-      Dlg.InitialDir := Trim(FEditOutput.Text)
-    else if DirectoryExists(Trim(FEditSource.Text)) then
-      Dlg.InitialDir := Trim(FEditSource.Text);
+    Dlg.Title := 'Select output folder';
+    if DirectoryExists(Trim(Edit2.Text)) then
+      Dlg.InitialDir := Trim(Edit2.Text)
+    else if DirectoryExists(Trim(Edit1.Text)) then
+      Dlg.InitialDir := Trim(Edit1.Text);
     if Dlg.Execute then
     begin
-      FEditOutput.Text := Dlg.FileName;
+      Edit2.Text := Dlg.FileName;
       UpdateInfo;
     end;
   finally

@@ -3,6 +3,11 @@
   Copyright (C) 2026 PassByYou888 (lao zhang)
   Licensed under the GNU General Public License v3.0 or later.
   See LICENSE and THIRD_PARTY_NOTICES.md in the repository root.
+
+  UI rule: every visible control in this unit is declared in the paired
+  Installer.LCL.Main.lfm produced with the Lazarus IDE Form Designer.
+  This .pas only binds events, applies theme properties and implements
+  installer business logic.
 }
 
 {$IFDEF FPC}
@@ -15,10 +20,29 @@ interface
 
 uses
   SysUtils, Classes, Graphics, Controls, Forms, Dialogs, StdCtrls, ExtCtrls,
-  ZInstaller2.Core, ZInstaller2.LCL.Theme, ZInstaller2.LCL.Widgets;
+  ComCtrls, ZInstaller2.Core;
 
 type
   TInstallerLclForm = class;
+
+  TStyleKind = (skMidnight, skAurora, skEmber, skCyber);
+
+  TStylePalette = record
+    Id: string;
+    DisplayName: string;
+    Tagline: string;
+    Background: TColor;
+    Card: TColor;
+    Text: TColor;
+    Muted: TColor;
+    Accent: TColor;
+    InputBg: TColor;
+    LogBg: TColor;
+    LogText: TColor;
+    ButtonBg: TColor;
+    ButtonText: TColor;
+    Success: TColor;
+  end;
 
   TInstallWorker = class(TThread)
   private
@@ -42,9 +66,37 @@ type
   end;
 
   TInstallerLclForm = class(TForm)
+    btnStart: TButton;
+    Button1: TButton;
+    Button2: TButton;
+    Button3: TButton;
+    Edit1: TEdit;
+    Edit2: TEdit;
+    ComboBox1: TComboBox;
+    Label1: TLabel;
+    Label2: TLabel;
+    Label3: TLabel;
+    Label4: TLabel;
+    Label5: TLabel;
+    Label6: TLabel;
+    Label7: TLabel;
+    Label8: TLabel;
+    Label9: TLabel;
+    Label10: TLabel;
+    Label11: TLabel;
+    Label12: TLabel;
+    Label13: TLabel;
+    Label14: TLabel;
+    Label15: TLabel;
+    Label16: TLabel;
+    Label17: TLabel;
+    Label18: TLabel;
+    Memo1: TMemo;
+    ProgressBar1: TProgressBar;
+    Panel1: TPanel;
   private
-    FStyleKind: TZThemeKind;
-    FTheme: TZTheme;
+    FStyleKind: TStyleKind;
+    FStyle: TStylePalette;
     FThemeGuard: Boolean;
     FEngine: TZInstallerEngine;
     FPlan: TZInstallerPlan;
@@ -52,32 +104,9 @@ type
     FInstalling: Boolean;
     FCompleted: Boolean;
     FWorker: TInstallWorker;
-    FStatusText: string;
-    FStatusKind: Integer;
     FSmokeTimer, FAutoTimer: TTimer;
-
-    FHeader: TZHeroHeader;
-    FCardMain, FCardSide: TZPaintPanel;
-    FLblSectionTitle, FLblSectionHint, FLblConfCaption, FLblDestCaption: TLabel;
-    FLblConfigMeta, FLblStatus, FLblProgressText: TLabel;
-    FShellConf, FShellDest: TZPaintPanel;
-    FEditConf, FEditDest: TEdit;
-    FBtnBrowseConf, FBtnBrowseDest: TZFlatButton;
-    FProgress: TZProgressBar;
-    FLblLogTitle, FLblLogHint: TLabel;
-    FLogShell: TZPaintPanel;
-    FMemoLog: TMemo;
-    FLblFlowTitle, FLblInfo, FLblThemeTitle, FLblThemeNote: TLabel;
-    FStepList: TZStepList;
-    FTagStatus: TZTag;
-    FStyleButtons: array[0..3] of TZFlatButton;
-    FLblFoot: TLabel;
-    FBtnStart, FBtnClose: TZFlatButton;
-
-    procedure BuildUI;
-    procedure ApplyTheme(AKind: TZThemeKind);
-    procedure ApplyLabel(ALabel: TLabel; AColor: TColor; ASize: Integer; ABold: Boolean);
-    procedure SetStatusTag(const AText: string; AKind: Integer);
+    procedure ConfigureView;
+    procedure ApplyTheme(AKind: TStyleKind);
     procedure UpdateInfo;
     procedure SetBusy(ABusy: Boolean);
     procedure StepTo(AValue: Integer);
@@ -86,7 +115,7 @@ type
     procedure FinishInstall(AOk: Boolean; const ARes: TZInstallerInstallResult);
     procedure AppendLogLine(const AText: string);
     procedure UpdateProgressView(const AState: string; APercent: Integer);
-    procedure HandleStyleButtonClick(Sender: TObject);
+    procedure HandleStyleChange(Sender: TObject);
     procedure HandleBtnBrowseConf(Sender: TObject);
     procedure HandleBtnBrowseDest(Sender: TObject);
     procedure HandleBtnStart(Sender: TObject);
@@ -99,7 +128,110 @@ type
     destructor Destroy; override;
   end;
 
+function StyleById(const Id: string; out Kind: TStyleKind): Boolean;
+function StyleByIdNullable(const Id: string; defaultKind: TStyleKind): TStyleKind;
+function PaletteFor(Kind: TStyleKind): TStylePalette;
+
+var
+  InstallerLclForm: TInstallerLclForm;
+
 implementation
+
+{$R *.lfm}
+
+function PaletteFor(Kind: TStyleKind): TStylePalette;
+begin
+  FillChar(Result, SizeOf(Result), 0);
+  case Kind of
+    skMidnight:
+      begin
+        Result.Id := 'midnight';
+        Result.DisplayName := 'Midnight / 流光夜幕';
+        Result.Tagline := 'Deep navy surfaces with electric cyan accents.';
+        Result.Background := $00241A14;
+        Result.Card := $0033221B;
+        Result.Text := $00F2EFEA;
+        Result.Muted := $00B8AFA4;
+        Result.Accent := $00FFD166;
+        Result.InputBg := $003D2A22;
+        Result.LogBg := $001A130F;
+        Result.LogText := $00E8E2D9;
+        Result.ButtonBg := $00F5C451;
+        Result.ButtonText := $001C1510;
+        Result.Success := $0076D69B;
+      end;
+    skAurora:
+      begin
+        Result.Id := 'aurora';
+        Result.DisplayName := 'Aurora / 极光晨光';
+        Result.Tagline := 'Crisp light surfaces with aurora teal accents.';
+        Result.Background := $00F4F7FA;
+        Result.Card := $00FFFFFF;
+        Result.Text := $001A2733;
+        Result.Muted := $00556672;
+        Result.Accent := $000E9F95;
+        Result.InputBg := $00FFFFFF;
+        Result.LogBg := $00F0F4F7;
+        Result.LogText := $0017242E;
+        Result.ButtonBg := $000E9F95;
+        Result.ButtonText := $00FFFFFF;
+        Result.Success := $001F9D62;
+      end;
+    skEmber:
+      begin
+        Result.Id := 'ember';
+        Result.DisplayName := 'Ember / 琥珀暖纸';
+        Result.Tagline := 'Warm paper tones with amber highlights.';
+        Result.Background := $00E8E1D3;
+        Result.Card := $00FBF7EF;
+        Result.Text := $002D241D;
+        Result.Muted := $00716052;
+        Result.Accent := $00C9661A;
+        Result.InputBg := $00FFFDF8;
+        Result.LogBg := $00F3EBDD;
+        Result.LogText := $002A211A;
+        Result.ButtonBg := $00C9661A;
+        Result.ButtonText := $00FFFFFF;
+        Result.Success := $005A9E4B;
+      end;
+    skCyber:
+      begin
+        Result.Id := 'cyber';
+        Result.DisplayName := 'Cyber / 赛博终端';
+        Result.Tagline := 'Carbon black with neon green terminal accents.';
+        Result.Background := $000A0F0A;
+        Result.Card := $00121C12;
+        Result.Text := $00D9FFE0;
+        Result.Muted := $0088B892;
+        Result.Accent := $004CFF8A;
+        Result.InputBg := $00172A1A;
+        Result.LogBg := $00060C07;
+        Result.LogText := $00A8FFB9;
+        Result.ButtonBg := $004CFF8A;
+        Result.ButtonText := $00060C07;
+        Result.Success := $004CFF8A;
+      end;
+  end;
+end;
+
+function StyleById(const Id: string; out Kind: TStyleKind): Boolean;
+var
+  S: string;
+begin
+  Result := True;
+  S := LowerCase(Trim(Id));
+  if S = 'midnight' then Kind := skMidnight
+  else if S = 'aurora' then Kind := skAurora
+  else if S = 'ember' then Kind := skEmber
+  else if S = 'cyber' then Kind := skCyber
+  else Result := False;
+end;
+
+function StyleByIdNullable(const Id: string; defaultKind: TStyleKind): TStyleKind;
+begin
+  if not StyleById(Id, Result) then
+    Result := defaultKind;
+end;
 
 constructor TInstallWorker.Create(AOwnerForm: TInstallerLclForm; const AConfFile, ADestDir: string);
 begin
@@ -172,30 +304,20 @@ var
   StyleId, Cfg, Dest: string;
 begin
   inherited Create(AOwner);
-  FStyleKind := DefaultThemeKind;
-  FTheme := GetTheme(FStyleKind);
+  FStyleKind := skMidnight;
   FEngine := TZInstallerEngine.Create;
   FPlan := nil;
   FPlanLoaded := False;
   FInstalling := False;
   FCompleted := False;
   FWorker := nil;
-  FStatusText := '就绪';
-  FStatusKind := 0;
+  FThemeGuard := False;
 
-  Caption := 'ZInstaller2 · Lazarus + FPC';
-  BorderStyle := bsSingle;
-  BorderIcons := [biSystemMenu, biMinimize];
-  Position := poScreenCenter;
-  ClientWidth := 1020;
-  ClientHeight := 720;
-  KeyPreview := True;
-
-  BuildUI;
+  ConfigureView;
   OnCloseQuery := HandleCloseQuery;
 
   if GetSwitchValue('style', StyleId) then
-    FStyleKind := GetThemeById(StyleId).Kind;
+    FStyleKind := StyleByIdNullable(StyleId, FStyleKind);
   ApplyTheme(FStyleKind);
 
   FSmokeTimer := TTimer.Create(Self);
@@ -208,7 +330,7 @@ begin
   if GetSwitchValue('config', Cfg) then
     LoadConfig(Cfg);
   if GetSwitchValue('dest', Dest) then
-    FEditDest.Text := Dest;
+    Edit2.Text := Dest;
 
   FAutoTimer := TTimer.Create(Self);
   FAutoTimer.Interval := 500;
@@ -229,442 +351,325 @@ begin
   inherited Destroy;
 end;
 
-procedure TInstallerLclForm.BuildUI;
+procedure TInstallerLclForm.ConfigureView;
+const
+  Labels: array[0..17] of string = (
+    'ZInstaller 2.0',
+    'Modern ZDB2 package installer  ·  Lazarus + FPC / LCL native interface',
+    'INTERFACE STYLE',
+    'INSTALL CONFIGURATION',
+    'Configuration file  ·  zInstall2.conf',
+    'Destination folder  ·  where files will be installed',
+    'Waiting for configuration...',
+    'Ready',
+    'INSTALL PROGRESS',
+    '0%',
+    'LIVE INSTALL LOG  ·  UTF-8',
+    'INSTALL FLOW',
+    '1   Load configuration',
+    '2   Verify packages and MD5',
+    '3   Extract and install files',
+    '4   Finish and write uninstall script',
+    'Waiting for a configuration file. Load zInstall2.conf or use --config.',
+    'Four built-in themes: Midnight, Aurora, Ember and Cyber. Switch style at any time before installing.');
 var
   I: Integer;
 begin
-  FHeader := TZHeroHeader.Create(Self);
-  FHeader.Parent := Self;
-  FHeader.SetBounds(0, 0, ClientWidth, 156);
+  Caption := 'ZInstaller2.0 - Modern Installer';
+  BorderStyle := bsSingle;
+  BorderIcons := [biSystemMenu, biMinimize];
+  Position := poScreenCenter;
+  KeyPreview := True;
+  Font.Name := 'Segoe UI';
+  Font.Size := 10;
+  DoubleBuffered := True;
 
-  FCardMain := TZPaintPanel.Create(Self);
-  FCardMain.Parent := Self;
-  FCardMain.SetBounds(24, 176, 660, 464);
+  Panel1.SendToBack;
+  Panel1.SetBounds(0, 0, 1040, 98);
+  Panel1.BevelOuter := bvNone;
+  Panel1.Caption := '';
 
-  FCardSide := TZPaintPanel.Create(Self);
-  FCardSide.Parent := Self;
-  FCardSide.SetBounds(700, 176, 296, 464);
+  Label1.SetBounds(36, 16, 620, 42);
+  Label1.Caption := Labels[0];
+  Label1.Font.Name := 'Segoe UI';
+  Label1.Font.Size := 24;
+  Label1.Font.Style := [fsBold];
+  Label1.Transparent := True;
 
-  FLblSectionTitle := TLabel.Create(Self);
-  FLblSectionTitle.Parent := FCardMain;
-  FLblSectionTitle.AutoSize := False;
-  FLblSectionTitle.Caption := '安装配置';
-  FLblSectionTitle.SetBounds(22, 16, 300, 26);
+  Label2.SetBounds(38, 60, 780, 24);
+  Label2.Caption := Labels[1];
+  Label2.Font.Name := 'Segoe UI';
+  Label2.Font.Size := 11;
+  Label2.Transparent := True;
 
-  FLblSectionHint := TLabel.Create(Self);
-  FLblSectionHint.Parent := FCardMain;
-  FLblSectionHint.AutoSize := False;
-  FLblSectionHint.Caption := '载入 zInstall2.conf 并确认目标目录；支持静默参数 --silent。';
-  FLblSectionHint.SetBounds(22, 42, 600, 18);
+  Label3.SetBounds(820, 12, 180, 18);
+  Label3.Caption := Labels[2];
+  Label3.Font.Name := 'Segoe UI';
+  Label3.Font.Size := 9;
+  Label3.Font.Style := [fsBold];
+  Label3.Transparent := True;
 
-  FLblConfCaption := TLabel.Create(Self);
-  FLblConfCaption.Parent := FCardMain;
-  FLblConfCaption.AutoSize := False;
-  FLblConfCaption.Caption := '安装配置 · zInstall2.conf';
-  FLblConfCaption.SetBounds(22, 70, 300, 18);
+  ComboBox1.SetBounds(840, 34, 170, 28);
+  ComboBox1.Style := csDropDownList;
+  ComboBox1.Font.Name := 'Segoe UI';
+  ComboBox1.Font.Size := 10;
+  ComboBox1.Items.Clear;
+  ComboBox1.Items.Add('Midnight / 流光夜幕');
+  ComboBox1.Items.Add('Aurora / 极光晨光');
+  ComboBox1.Items.Add('Ember / 琥珀暖纸');
+  ComboBox1.Items.Add('Cyber / 赛博终端');
+  ComboBox1.ItemIndex := 0;
+  ComboBox1.OnChange := HandleStyleChange;
+  ComboBox1.Enabled := True;
 
-  FShellConf := TZPaintPanel.Create(Self);
-  FShellConf.Parent := FCardMain;
-  FShellConf.SetBounds(22, 92, 616, 42);
+  Label4.SetBounds(32, 112, 500, 20);
+  Label4.Caption := Labels[3];
+  Label4.Font.Name := 'Segoe UI';
+  Label4.Font.Size := 12;
+  Label4.Font.Style := [fsBold];
 
-  FEditConf := TEdit.Create(Self);
-  FEditConf.Parent := FShellConf;
-  FEditConf.BorderStyle := bsNone;
-  FEditConf.SetBounds(12, 8, 486, 26);
-  FEditConf.Text := '';
+  Label5.SetBounds(32, 140, 520, 20);
+  Label5.Caption := Labels[4];
+  Label5.Font.Name := 'Segoe UI';
+  Label5.Font.Size := 10;
 
-  FBtnBrowseConf := TZFlatButton.Create(Self);
-  FBtnBrowseConf.Parent := FShellConf;
-  FBtnBrowseConf.SetBounds(508, 6, 96, 30);
-  FBtnBrowseConf.Caption := '浏览…';
-  FBtnBrowseConf.OnClick := HandleBtnBrowseConf;
+  Edit1.SetBounds(32, 164, 496, 30);
+  Edit1.Text := '';
+  Edit1.Font.Name := 'Segoe UI';
+  Edit1.Font.Size := 11;
 
-  FLblDestCaption := TLabel.Create(Self);
-  FLblDestCaption.Parent := FCardMain;
-  FLblDestCaption.AutoSize := False;
-  FLblDestCaption.Caption := '安装目录 · Destination';
-  FLblDestCaption.SetBounds(22, 142, 300, 18);
+  Button1.SetBounds(536, 164, 104, 30);
+  Button1.Caption := 'Browse...';
+  Button1.ParentFont := False;
+  Button1.Font.Name := 'Segoe UI';
+  Button1.Font.Size := 10;
+  Button1.OnClick := HandleBtnBrowseConf;
 
-  FShellDest := TZPaintPanel.Create(Self);
-  FShellDest.Parent := FCardMain;
-  FShellDest.SetBounds(22, 164, 616, 42);
+  Label6.SetBounds(32, 212, 520, 20);
+  Label6.Caption := Labels[5];
+  Label6.Font.Name := 'Segoe UI';
+  Label6.Font.Size := 10;
 
-  FEditDest := TEdit.Create(Self);
-  FEditDest.Parent := FShellDest;
-  FEditDest.BorderStyle := bsNone;
-  FEditDest.SetBounds(12, 8, 486, 26);
-  FEditDest.Text := '';
+  Edit2.SetBounds(32, 234, 496, 30);
+  Edit2.Text := '';
+  Edit2.Font.Name := 'Segoe UI';
+  Edit2.Font.Size := 11;
 
-  FBtnBrowseDest := TZFlatButton.Create(Self);
-  FBtnBrowseDest.Parent := FShellDest;
-  FBtnBrowseDest.SetBounds(508, 6, 96, 30);
-  FBtnBrowseDest.Caption := '浏览…';
-  FBtnBrowseDest.OnClick := HandleBtnBrowseDest;
+  Button2.SetBounds(536, 234, 104, 30);
+  Button2.Caption := 'Browse...';
+  Button2.ParentFont := False;
+  Button2.Font.Name := 'Segoe UI';
+  Button2.Font.Size := 10;
+  Button2.OnClick := HandleBtnBrowseDest;
 
-  FLblConfigMeta := TLabel.Create(Self);
-  FLblConfigMeta.Parent := FCardMain;
-  FLblConfigMeta.AutoSize := False;
-  FLblConfigMeta.Caption := '等待载入配置…';
-  FLblConfigMeta.SetBounds(22, 216, 360, 18);
+  Label7.SetBounds(32, 286, 390, 22);
+  Label7.Caption := Labels[6];
+  Label7.Font.Name := 'Segoe UI';
+  Label7.Font.Size := 10;
+  Label7.Font.Style := [fsBold];
 
-  FLblStatus := TLabel.Create(Self);
-  FLblStatus.Parent := FCardMain;
-  FLblStatus.AutoSize := False;
-  FLblStatus.Alignment := taRightJustify;
-  FLblStatus.Caption := '就绪';
-  FLblStatus.SetBounds(388, 216, 250, 18);
+  Label8.SetBounds(432, 286, 200, 22);
+  Label8.Caption := Labels[7];
+  Label8.Alignment := taRightJustify;
+  Label8.Font.Name := 'Segoe UI';
+  Label8.Font.Size := 10;
+  Label8.Font.Style := [fsBold];
 
-  FLblProgressText := TLabel.Create(Self);
-  FLblProgressText.Parent := FCardMain;
-  FLblProgressText.AutoSize := False;
-  FLblProgressText.Alignment := taRightJustify;
-  FLblProgressText.Caption := '0%';
-  FLblProgressText.SetBounds(520, 240, 118, 18);
+  Label9.SetBounds(680, 112, 300, 20);
+  Label9.Caption := Labels[11];
+  Label9.Font.Name := 'Segoe UI';
+  Label9.Font.Size := 11;
+  Label9.Font.Style := [fsBold];
 
-  FProgress := TZProgressBar.Create(Self);
-  FProgress.Parent := FCardMain;
-  FProgress.SetBounds(22, 262, 616, 14);
+  Label10.SetBounds(696, 152, 290, 22);
+  Label10.Caption := Labels[12];
+  Label10.Font.Name := 'Segoe UI';
+  Label10.Font.Size := 10;
+  Label10.Font.Style := [fsBold];
 
-  FLblLogTitle := TLabel.Create(Self);
-  FLblLogTitle.Parent := FCardMain;
-  FLblLogTitle.AutoSize := False;
-  FLblLogTitle.Caption := '安装日志';
-  FLblLogTitle.SetBounds(22, 292, 200, 18);
+  Label11.SetBounds(696, 188, 290, 22);
+  Label11.Caption := Labels[13];
+  Label11.Font.Name := 'Segoe UI';
+  Label11.Font.Size := 10;
 
-  FLblLogHint := TLabel.Create(Self);
-  FLblLogHint.Parent := FCardMain;
-  FLblLogHint.AutoSize := False;
-  FLblLogHint.Alignment := taRightJustify;
-  FLblLogHint.Caption := 'LIVE LOG · UTF-8';
-  FLblLogHint.SetBounds(430, 292, 208, 18);
+  Label12.SetBounds(696, 224, 290, 22);
+  Label12.Caption := Labels[14];
+  Label12.Font.Name := 'Segoe UI';
+  Label12.Font.Size := 10;
 
-  FLogShell := TZPaintPanel.Create(Self);
-  FLogShell.Parent := FCardMain;
-  FLogShell.SetBounds(22, 316, 616, 126);
+  Label13.SetBounds(696, 260, 290, 22);
+  Label13.Caption := Labels[15];
+  Label13.Font.Name := 'Segoe UI';
+  Label13.Font.Size := 10;
 
-  FMemoLog := TMemo.Create(Self);
-  FMemoLog.Parent := FLogShell;
-  FMemoLog.SetBounds(10, 8, 596, 110);
-  FMemoLog.BorderStyle := bsNone;
-  FMemoLog.ReadOnly := True;
-  FMemoLog.ScrollBars := ssNone;
-  FMemoLog.WordWrap := False;
-  FMemoLog.Lines.Clear;
+  Label14.SetBounds(32, 336, 420, 20);
+  Label14.Caption := Labels[8];
+  Label14.Font.Name := 'Segoe UI';
+  Label14.Font.Size := 11;
+  Label14.Font.Style := [fsBold];
 
-  FLblFlowTitle := TLabel.Create(Self);
-  FLblFlowTitle.Parent := FCardSide;
-  FLblFlowTitle.AutoSize := False;
-  FLblFlowTitle.Caption := 'INSTALL FLOW';
-  FLblFlowTitle.SetBounds(20, 18, 200, 16);
+  Label15.SetBounds(532, 336, 100, 20);
+  Label15.Caption := Labels[9];
+  Label15.Alignment := taRightJustify;
+  Label15.Font.Name := 'Segoe UI';
+  Label15.Font.Size := 11;
+  Label15.Font.Style := [fsBold];
 
-  FStepList := TZStepList.Create(Self);
-  FStepList.Parent := FCardSide;
-  FStepList.SetBounds(16, 36, 264, 208);
-  FStepList.SetStep(0, '读取配置', '解析 zInstall2.conf 与软件信息');
-  FStepList.SetStep(1, '校验安装包', '检查包文件存在性与 MD5');
-  FStepList.SetStep(2, '解包安装', '流式解码并写入目标目录');
-  FStepList.SetStep(3, '安装完成', '生成卸载脚本与安装日志');
+  ProgressBar1.SetBounds(32, 364, 604, 22);
+  ProgressBar1.Min := 0;
+  ProgressBar1.Max := 100;
+  ProgressBar1.Position := 0;
 
-  FTagStatus := TZTag.Create(Self);
-  FTagStatus.Parent := FCardSide;
-  FTagStatus.SetBounds(20, 250, 96, 26);
+  Label16.SetBounds(32, 408, 300, 20);
+  Label16.Caption := Labels[10];
+  Label16.Font.Name := 'Segoe UI';
+  Label16.Font.Size := 11;
+  Label16.Font.Style := [fsBold];
 
-  FLblInfo := TLabel.Create(Self);
-  FLblInfo.Parent := FCardSide;
-  FLblInfo.AutoSize := False;
-  FLblInfo.WordWrap := True;
-  FLblInfo.Caption := '等待载入安装配置。';
-  FLblInfo.SetBounds(20, 282, 256, 58);
+  Memo1.SetBounds(32, 432, 604, 184);
+  Memo1.ReadOnly := True;
+  Memo1.ScrollBars := ssAutoBoth;
+  Memo1.WordWrap := False;
+  Memo1.Font.Name := 'Consolas';
+  Memo1.Font.Size := 10;
+  Memo1.Lines.Clear;
 
-  FLblThemeTitle := TLabel.Create(Self);
-  FLblThemeTitle.Parent := FCardSide;
-  FLblThemeTitle.AutoSize := False;
-  FLblThemeTitle.Caption := '界面风格 · THEME';
-  FLblThemeTitle.SetBounds(20, 346, 200, 16);
+  Label17.SetBounds(696, 322, 292, 104);
+  Label17.Caption := Labels[16];
+  Label17.WordWrap := True;
+  Label17.Font.Name := 'Segoe UI';
+  Label17.Font.Size := 10;
 
-  for I := 0 to ThemeCount - 1 do
-  begin
-    FStyleButtons[I] := TZFlatButton.Create(Self);
-    FStyleButtons[I].Parent := FCardSide;
-    FStyleButtons[I].SetBounds(20 + (I mod 2) * 132, 364 + (I div 2) * 34, 124, 28);
-    FStyleButtons[I].Caption := ThemeDisplayName(ThemeKindByIndex(I));
-    FStyleButtons[I].Font.Size := 9;
-    FStyleButtons[I].Tag := I;
-    FStyleButtons[I].OnClick := HandleStyleButtonClick;
-  end;
+  Label18.SetBounds(696, 448, 292, 110);
+  Label18.Caption := Labels[17];
+  Label18.WordWrap := True;
+  Label18.Font.Name := 'Segoe UI';
+  Label18.Font.Size := 10;
 
-  FLblThemeNote := TLabel.Create(Self);
-  FLblThemeNote.Parent := FCardSide;
-  FLblThemeNote.AutoSize := False;
-  FLblThemeNote.WordWrap := True;
-  FLblThemeNote.Caption := '';
-  FLblThemeNote.SetBounds(20, 432, 256, 24);
+  btnStart.SetBounds(720, 640, 190, 44);
+  btnStart.Caption := 'Start Installation';
+  btnStart.ParentFont := False;
+  btnStart.Font.Name := 'Segoe UI';
+  btnStart.Font.Size := 12;
+  btnStart.Font.Style := [fsBold];
+  btnStart.Anchors := [akRight, akBottom];
+  btnStart.OnClick := HandleBtnStart;
 
-  FLblFoot := TLabel.Create(Self);
-  FLblFoot.Parent := Self;
-  FLblFoot.AutoSize := False;
-  FLblFoot.Caption := 'Lazarus 4.x / FPC 3.2 · LCL 原生界面 · 支持 4 套主题与静默安装';
-  FLblFoot.SetBounds(28, 670, 680, 18);
+  Button3.SetBounds(956, 640, 80, 44);
+  Button3.Caption := 'Close';
+  Button3.ParentFont := False;
+  Button3.Font.Name := 'Segoe UI';
+  Button3.Font.Size := 11;
+  Button3.Anchors := [akRight, akBottom];
+  Button3.OnClick := HandleBtnClose;
 
-  FBtnStart := TZFlatButton.Create(Self);
-  FBtnStart.Parent := Self;
-  FBtnStart.SetBounds(780, 656, 122, 42);
-  FBtnStart.Caption := '开始安装';
-  FBtnStart.OnClick := HandleBtnStart;
-
-  FBtnClose := TZFlatButton.Create(Self);
-  FBtnClose.Parent := Self;
-  FBtnClose.SetBounds(914, 656, 82, 42);
-  FBtnClose.Caption := '退出';
-  FBtnClose.OnClick := HandleBtnClose;
+  for I := 0 to ControlCount - 1 do
+    if Controls[I] is TLabel then
+    begin
+      TLabel(Controls[I]).Transparent := False;
+    end;
+  Label1.Transparent := True;
+  Label2.Transparent := True;
+  Label3.Transparent := True;
 end;
 
-procedure TInstallerLclForm.ApplyLabel(ALabel: TLabel; AColor: TColor; ASize: Integer; ABold: Boolean);
-begin
-  ALabel.Transparent := False;
-  ALabel.Color := AColor;
-  ALabel.Font.Name := FTheme.BodyFont;
-  ALabel.Font.Size := ASize;
-  if ABold then
-    ALabel.Font.Style := [fsBold]
-  else
-    ALabel.Font.Style := [];
-  ALabel.Font.Color := FTheme.Text;
-end;
-
-procedure TInstallerLclForm.ApplyTheme(AKind: TZThemeKind);
+procedure TInstallerLclForm.ApplyTheme(AKind: TStyleKind);
 var
   I: Integer;
-  Kind: TZThemeKind;
 begin
   FStyleKind := AKind;
-  FTheme := GetTheme(AKind);
+  FStyle := PaletteFor(AKind);
   FThemeGuard := True;
   try
-    Color := FTheme.Background;
-    Font.Name := FTheme.BodyFont;
-    Font.Size := 10;
-    Font.Color := FTheme.Text;
+    Color := FStyle.Background;
+    Font.Color := FStyle.Text;
+    Panel1.Color := FStyle.Card;
+    Panel1.BevelOuter := bvNone;
 
-    FHeader.SetThemeData(FTheme);
-    FHeader.SetContent('ZInstaller 2.0',
-      '现代化 ZDB2 安装器 · Lazarus + FPC / LCL 原生界面',
-      'Z INSTALLER 2.0  ·  LAZARUS + FPC',
-      'STYLE · ' + FTheme.DisplayName);
+    Label1.Font.Color := FStyle.Text;
+    Label2.Font.Color := FStyle.Muted;
+    Label3.Font.Color := FStyle.Muted;
 
-    FCardMain.BehindColor := FTheme.Background;
-    FCardMain.FillColor := FTheme.Card;
-    FCardMain.BorderColor := FTheme.CardBorder;
-    FCardMain.BorderWidth := 1;
-    FCardMain.Radius := FTheme.Radius;
-    FCardMain.Invalidate;
+    ComboBox1.Color := FStyle.InputBg;
+    ComboBox1.Font.Color := FStyle.Text;
 
-    FCardSide.BehindColor := FTheme.Background;
-    FCardSide.FillColor := FTheme.Card;
-    FCardSide.BorderColor := FTheme.CardBorder;
-    FCardSide.BorderWidth := 1;
-    FCardSide.Radius := FTheme.Radius;
-    FCardSide.Invalidate;
+    Label4.Font.Color := FStyle.Accent;
+    Label5.Font.Color := FStyle.Muted;
+    Label6.Font.Color := FStyle.Muted;
+    Label7.Font.Color := FStyle.Text;
+    Label8.Font.Color := FStyle.Muted;
+    Label9.Font.Color := FStyle.Accent;
+    Label17.Font.Color := FStyle.Muted;
+    Label18.Font.Color := FStyle.Muted;
+    for I := 10 to 13 do
+      TLabel(FindComponent('Label' + IntToStr(I))).Font.Color := FStyle.Text;
+    Label14.Font.Color := FStyle.Text;
+    Label15.Font.Color := FStyle.Accent;
+    Label16.Font.Color := FStyle.Text;
 
-    ApplyLabel(FLblSectionTitle, FTheme.Card, 14, True);
-    FLblSectionTitle.Font.Color := FTheme.Text;
-    ApplyLabel(FLblSectionHint, FTheme.Card, 9, False);
-    FLblSectionHint.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblConfCaption, FTheme.Card, 9, True);
-    FLblConfCaption.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblDestCaption, FTheme.Card, 9, True);
-    FLblDestCaption.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblConfigMeta, FTheme.Card, 9, True);
-    FLblConfigMeta.Font.Color := FTheme.Text;
-    ApplyLabel(FLblStatus, FTheme.Card, 9, False);
-    FLblStatus.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblProgressText, FTheme.Card, 9, True);
-    FLblProgressText.Font.Color := FTheme.Accent;
-    ApplyLabel(FLblLogTitle, FTheme.Card, 10, True);
-    FLblLogTitle.Font.Color := FTheme.Text;
-    ApplyLabel(FLblLogHint, FTheme.Card, 8, True);
-    FLblLogHint.Font.Color := FTheme.TextMuted;
+    Edit1.Color := FStyle.InputBg;
+    Edit1.Font.Color := FStyle.Text;
+    Edit2.Color := FStyle.InputBg;
+    Edit2.Font.Color := FStyle.Text;
+    Memo1.Color := FStyle.LogBg;
+    Memo1.Font.Color := FStyle.LogText;
+    ProgressBar1.Color := FStyle.Card;
 
-    FShellConf.BehindColor := FTheme.Card;
-    FShellConf.FillColor := FTheme.InputBg;
-    FShellConf.BorderColor := FTheme.InputBorder;
-    FShellConf.BorderWidth := 1;
-    FShellConf.Radius := 8;
-    FShellConf.Invalidate;
-    FShellDest.BehindColor := FTheme.Card;
-    FShellDest.FillColor := FTheme.InputBg;
-    FShellDest.BorderColor := FTheme.InputBorder;
-    FShellDest.BorderWidth := 1;
-    FShellDest.Radius := 8;
-    FShellDest.Invalidate;
-
-    FEditConf.Color := FTheme.InputBg;
-    FEditConf.Font.Name := FTheme.BodyFont;
-    FEditConf.Font.Size := 10;
-    FEditConf.Font.Color := FTheme.Text;
-    FEditDest.Color := FTheme.InputBg;
-    FEditDest.Font.Name := FTheme.BodyFont;
-    FEditDest.Font.Size := 10;
-    FEditDest.Font.Color := FTheme.Text;
-
-    FBtnBrowseConf.Font.Name := FTheme.BodyFont;
-    FBtnBrowseConf.Font.Size := 9;
-    FBtnBrowseConf.Configure(zbSecondary, FTheme, FTheme.InputBg);
-    FBtnBrowseDest.Font.Name := FTheme.BodyFont;
-    FBtnBrowseDest.Font.Size := 9;
-    FBtnBrowseDest.Configure(zbSecondary, FTheme, FTheme.InputBg);
-
-    FProgress.BehindColor := FTheme.Card;
-    FProgress.TrackColor := FTheme.ProgressTrack;
-    FProgress.FillColor := FTheme.ProgressFill;
-    FProgress.FillColor2 := FTheme.ProgressFill2;
-    FProgress.TextColor := FTheme.Text;
-    FProgress.Radius := 7;
-    FProgress.Invalidate;
-
-    FLogShell.BehindColor := FTheme.Card;
-    FLogShell.FillColor := FTheme.LogBg;
-    FLogShell.BorderColor := FTheme.CardBorder;
-    FLogShell.BorderWidth := 1;
-    FLogShell.Radius := 8;
-    FLogShell.Invalidate;
-    FMemoLog.Color := FTheme.LogBg;
-    FMemoLog.Font.Name := FTheme.LogFont;
-    FMemoLog.Font.Size := 9;
-    FMemoLog.Font.Color := FTheme.LogText;
-
-    ApplyLabel(FLblFlowTitle, FTheme.Card, 8, True);
-    FLblFlowTitle.Font.Color := FTheme.TextMuted;
-    FStepList.BehindColor := FTheme.Card;
-    FStepList.AccentColor := FTheme.Accent;
-    FStepList.AccentSoftColor := FTheme.AccentSoft;
-    FStepList.AccentTextColor := FTheme.AccentText;
-    FStepList.TextColor := FTheme.Text;
-    FStepList.MutedColor := FTheme.TextMuted;
-    FStepList.LineColor := FTheme.CardBorder;
-    FStepList.TitleFontName := FTheme.TitleFont;
-    FStepList.BodyFontName := FTheme.BodyFont;
-    FStepList.Invalidate;
-
-    ApplyLabel(FLblInfo, FTheme.Card, 9, False);
-    FLblInfo.Font.Color := FTheme.TextMuted;
-    ApplyLabel(FLblThemeTitle, FTheme.Card, 8, True);
-    FLblThemeTitle.Font.Color := FTheme.TextMuted;
-    for I := 0 to ThemeCount - 1 do
+    Button1.Font.Color := FStyle.Text;
+    Button2.Font.Color := FStyle.Text;
+    Button3.Font.Color := FStyle.Text;
+    btnStart.Font.Color := FStyle.ButtonText;
+    if not FInstalling then
     begin
-      Kind := ThemeKindByIndex(I);
-      FStyleButtons[I].Caption := ThemeDisplayName(Kind);
-      FStyleButtons[I].Font.Name := FTheme.BodyFont;
-      FStyleButtons[I].Font.Size := 9;
-      FStyleButtons[I].Tag := I;
-      if Kind = FStyleKind then
-        FStyleButtons[I].Configure(zbPrimary, FTheme, FTheme.Card)
-      else
-        FStyleButtons[I].Configure(zbSecondary, FTheme, FTheme.Card);
-      FStyleButtons[I].Invalidate;
+      Button1.Enabled := True;
+      Button2.Enabled := True;
+      Button3.Enabled := True;
+      btnStart.Enabled := True;
     end;
-    ApplyLabel(FLblThemeNote, FTheme.Card, 8, False);
-    FLblThemeNote.Font.Color := FTheme.TextMuted;
-    FLblThemeNote.Caption := FTheme.Tagline;
-
-    ApplyLabel(FLblFoot, FTheme.Background, 9, False);
-    FLblFoot.Font.Color := FTheme.TextMuted;
-
-    FBtnStart.Font.Name := FTheme.BodyFont;
-    FBtnStart.Font.Size := 10;
-    FBtnStart.Configure(zbPrimary, FTheme, FTheme.Background);
-    FBtnClose.Font.Name := FTheme.BodyFont;
-    FBtnClose.Font.Size := 10;
-    FBtnClose.Configure(zbSecondary, FTheme, FTheme.Background);
-
-    SetStatusTag(FStatusText, FStatusKind);
+    if ComboBox1.ItemIndex <> Ord(AKind) then
+      ComboBox1.ItemIndex := Ord(AKind);
   finally
     FThemeGuard := False;
   end;
   Invalidate;
 end;
 
-procedure TInstallerLclForm.SetStatusTag(const AText: string; AKind: Integer);
-var
-  Fill, Brd, Txt, Dot: TColor;
-begin
-  FStatusText := AText;
-  FStatusKind := AKind;
-  case AKind of
-    1:
-      begin
-        Fill := FTheme.AccentSoft;
-        Brd := BlendColor(FTheme.AccentSoft, FTheme.Accent, 55);
-        Txt := FTheme.Text;
-        Dot := FTheme.Accent;
-      end;
-    2:
-      begin
-        Fill := BlendColor(FTheme.Success, FTheme.Card, 78);
-        Brd := FTheme.Success;
-        Txt := FTheme.Text;
-        Dot := FTheme.Success;
-      end;
-    3:
-      begin
-        Fill := BlendColor(FTheme.Danger, FTheme.Card, 80);
-        Brd := FTheme.Danger;
-        Txt := FTheme.Text;
-        Dot := FTheme.Danger;
-      end;
-    4:
-      begin
-        Fill := BlendColor(FTheme.Warning, FTheme.Card, 80);
-        Brd := FTheme.Warning;
-        Txt := FTheme.Text;
-        Dot := FTheme.Warning;
-      end;
-  else
-    Fill := FTheme.SurfaceAlt;
-    Brd := FTheme.CardBorder;
-    Txt := FTheme.TextMuted;
-    Dot := FTheme.TextMuted;
-  end;
-  FTagStatus.BehindColor := FTheme.Card;
-  FTagStatus.FillColor := Fill;
-  FTagStatus.BorderColor := Brd;
-  FTagStatus.TextColor := Txt;
-  FTagStatus.DotColor := Dot;
-  FTagStatus.Radius := 12;
-  FTagStatus.Font.Name := FTheme.BodyFont;
-  FTagStatus.Font.Size := 9;
-  FTagStatus.Font.Style := [fsBold];
-  FTagStatus.SetCaption(AText);
-end;
-
 procedure TInstallerLclForm.UpdateInfo;
 begin
   if FPlanLoaded and Assigned(FPlan) then
-    FLblInfo.Caption := '软件：' + FPlan.Software + LineEnding +
-      '安装包：' + IntToStr(FPlan.PackageCount) + ' 个' + LineEnding +
-      '默认目录：' + FPlan.DefaultFolder
+    Label17.Caption := 'Software: ' + FPlan.Software + LineEnding +
+      'Packages: ' + IntToStr(FPlan.PackageCount) + LineEnding +
+      'Default folder: ' + FPlan.DefaultFolder
   else
-    FLblInfo.Caption := '等待载入安装配置。';
+    Label17.Caption := 'Waiting for a configuration file. Load zInstall2.conf or use --config.';
 end;
 
 procedure TInstallerLclForm.SetBusy(ABusy: Boolean);
-var
-  I: Integer;
 begin
   FInstalling := ABusy;
-  FEditConf.Enabled := not ABusy;
-  FEditDest.Enabled := not ABusy;
-  FBtnBrowseConf.Enabled := not ABusy;
-  FBtnBrowseDest.Enabled := not ABusy;
-  for I := 0 to ThemeCount - 1 do
-    FStyleButtons[I].Enabled := not ABusy;
-  FBtnClose.Enabled := not ABusy;
-  FBtnStart.Enabled := True;
+  Edit1.Enabled := not ABusy;
+  Edit2.Enabled := not ABusy;
+  Button1.Enabled := not ABusy;
+  Button2.Enabled := not ABusy;
+  Button3.Enabled := not ABusy;
+  ComboBox1.Enabled := not ABusy;
+  btnStart.Enabled := True;
 end;
 
 procedure TInstallerLclForm.StepTo(AValue: Integer);
 begin
-  FStepList.SetActive(AValue);
+  Label10.Font.Style := [];
+  Label11.Font.Style := [];
+  Label12.Font.Style := [];
+  Label13.Font.Style := [];
+  if AValue <= 0 then
+    Label10.Font.Style := [fsBold]
+  else if AValue = 1 then
+    Label11.Font.Style := [fsBold]
+  else if AValue <= 3 then
+    Label12.Font.Style := [fsBold]
+  else
+    Label13.Font.Style := [fsBold];
 end;
 
 function TInstallerLclForm.LoadConfig(const AConfigPath: string): Boolean;
@@ -675,38 +680,34 @@ begin
   Result := False;
   if Trim(AConfigPath) = '' then
   begin
-    SetStatusTag('缺少配置', 4);
-    FLblConfigMeta.Caption := '请选择 zInstall2.conf';
+    Label7.Caption := 'Select zInstall2.conf first';
     Exit;
   end;
   NewPlan := nil;
   if not FEngine.LoadPlan(AConfigPath, NewPlan, Err) then
   begin
     NewPlan.Free;
-    SetStatusTag('配置失败', 3);
-    FLblConfigMeta.Caption := Err;
-    FLblStatus.Caption := Err;
-    if not FInstalling then
-      AppendLogLine('配置读取失败：' + Err);
+    Label7.Caption := Err;
+    Label8.Caption := 'Config error';
+    AppendLogLine('CONFIG ERROR: ' + Err);
     Exit;
   end;
   FPlan.Free;
   FPlan := NewPlan;
   FPlanLoaded := True;
-  FEditConf.Text := AConfigPath;
-  FLblConfigMeta.Caption := Format('已载入「%s」 · %d 个安装包', [FPlan.Software, FPlan.PackageCount]);
-  if Trim(FEditDest.Text) = '' then
+  Edit1.Text := AConfigPath;
+  Label7.Caption := Format('Loaded "%s"  ·  %d package(s)', [FPlan.Software, FPlan.PackageCount]);
+  if Trim(Edit2.Text) = '' then
   begin
     if Trim(FPlan.DefaultFolder) <> '' then
-      FEditDest.Text := FPlan.DefaultFolder
+      Edit2.Text := FPlan.DefaultFolder
     else
-      FEditDest.Text := FPlan.Software;
+      Edit2.Text := FPlan.Software;
   end;
   UpdateInfo;
   if not FInstalling then
   begin
-    SetStatusTag('配置就绪', 1);
-    FLblStatus.Caption := '配置读取完成，可以开始安装';
+    Label8.Caption := 'Configuration ready';
     StepTo(1);
   end;
   Result := True;
@@ -714,7 +715,7 @@ end;
 
 procedure TInstallerLclForm.AppendLogLine(const AText: string);
 begin
-  FMemoLog.Lines.Add(AText);
+  Memo1.Lines.Add(AText);
 end;
 
 procedure TInstallerLclForm.UpdateProgressView(const AState: string; APercent: Integer);
@@ -726,15 +727,16 @@ begin
     P := 0
   else if P > 100 then
     P := 100;
-  FProgress.Value := P;
-  FProgress.Invalidate;
-  FLblProgressText.Caption := IntToStr(P) + '%';
+  ProgressBar1.Position := P;
+  Label15.Caption := IntToStr(P) + '%';
   if Trim(AState) <> '' then
   begin
-    FLblStatus.Caption := AState;
-    FLblConfigMeta.Caption := AState;
+    Label8.Caption := AState;
+    Label7.Caption := AState;
   end;
-  if P >= 12 then
+  if P >= 100 then
+    StepTo(4)
+  else if P >= 12 then
     StepTo(3)
   else
     StepTo(2);
@@ -751,33 +753,30 @@ begin
     Close;
     Exit;
   end;
-  Conf := Trim(FEditConf.Text);
-  Dest := Trim(FEditDest.Text);
+  Conf := Trim(Edit1.Text);
+  Dest := Trim(Edit2.Text);
   if (Conf = '') or (not LoadConfig(Conf)) then
   begin
-    SetStatusTag('配置错误', 4);
-    FLblStatus.Caption := '请选择有效的安装配置';
+    Label8.Caption := 'Invalid configuration';
     Exit;
   end;
   if Dest = '' then
   begin
-    SetStatusTag('缺少目录', 4);
-    FLblStatus.Caption := '请填写安装目录';
+    Label8.Caption := 'Destination folder is required';
     Exit;
   end;
   FCompleted := False;
-  FProgress.Value := 0;
-  FLblProgressText.Caption := '0%';
-  FLblStatus.Caption := '正在准备安装…';
-  FLblConfigMeta.Caption := '正在启动安装任务…';
-  FMemoLog.Lines.Clear;
-  SetStatusTag('安装中', 1);
+  ProgressBar1.Position := 0;
+  Label15.Caption := '0%';
+  Label8.Caption := 'Preparing installation...';
+  Label7.Caption := 'Starting install worker...';
+  Memo1.Lines.Clear;
   StepTo(1);
   SetBusy(True);
-  FBtnStart.Caption := '安装中…';
-  FBtnStart.Enabled := False;
-  AppendLogLine('开始安装：' + Conf);
-  AppendLogLine('目标目录：' + Dest);
+  btnStart.Caption := 'Installing...';
+  btnStart.Enabled := False;
+  AppendLogLine('START: ' + Conf);
+  AppendLogLine('DEST: ' + Dest);
   FWorker := TInstallWorker.Create(Self, Conf, Dest);
   FWorker.Start;
 end;
@@ -790,43 +789,41 @@ begin
   if AOk then
   begin
     FCompleted := True;
-    FProgress.Value := 100;
-    FLblProgressText.Caption := '100%';
-    FLblStatus.Caption := Format('安装完成 · %d 个文件', [ARes.FileCount]);
-    FLblConfigMeta.Caption := '已安装到 ' + Trim(FEditDest.Text);
-    StepTo(5);
-    SetStatusTag('安装完成', 2);
+    ProgressBar1.Position := 100;
+    Label15.Caption := '100%';
+    Label8.Caption := Format('Completed  ·  %d file(s)', [ARes.FileCount]);
+    Label7.Caption := 'Installed to ' + Trim(Edit2.Text);
+    StepTo(4);
     AppendLogLine(Format('RESULT: PASS files=%d packages=%d bytes=%d',
       [ARes.FileCount, ARes.PackageCount, ARes.InstalledBytes]));
     if ARes.UninstallPath <> '' then
-      AppendLogLine('卸载脚本：' + ARes.UninstallPath);
-    FBtnStart.Caption := '完成';
-    FBtnStart.Enabled := True;
+      AppendLogLine('UNINSTALL: ' + ARes.UninstallPath);
+    btnStart.Caption := 'Finish';
+    btnStart.Enabled := True;
   end
   else
   begin
     FCompleted := False;
-    SetStatusTag('安装失败', 3);
-    FLblStatus.Caption := '失败：' + ARes.ErrorMessage;
-    FLblConfigMeta.Caption := '安装未完成';
+    Label8.Caption := 'Failed: ' + ARes.ErrorMessage;
+    Label7.Caption := 'Installation did not complete';
     StepTo(2);
     AppendLogLine('RESULT: FAIL');
     AppendLogLine('ERROR: ' + ARes.ErrorMessage);
-    FBtnStart.Caption := '重试安装';
-    FBtnStart.Enabled := True;
+    btnStart.Caption := 'Retry Installation';
+    btnStart.Enabled := True;
   end;
-  FBtnClose.Enabled := True;
+  Button3.Enabled := True;
 end;
 
-procedure TInstallerLclForm.HandleStyleButtonClick(Sender: TObject);
+procedure TInstallerLclForm.HandleStyleChange(Sender: TObject);
 var
   Idx: Integer;
 begin
   if FThemeGuard or FInstalling then
     Exit;
-  Idx := (Sender as TZFlatButton).Tag;
-  if (Idx >= 0) and (Idx < ThemeCount) then
-    ApplyTheme(ThemeKindByIndex(Idx));
+  Idx := ComboBox1.ItemIndex;
+  if (Idx >= 0) and (Idx <= Ord(High(TStyleKind))) then
+    ApplyTheme(TStyleKind(Idx));
 end;
 
 procedure TInstallerLclForm.HandleBtnBrowseConf(Sender: TObject);
@@ -838,9 +835,9 @@ begin
     Exit;
   Dlg := TOpenDialog.Create(Self);
   try
-    Dlg.Title := '选择 zInstall2.conf';
-    Dlg.Filter := '安装配置 (zInstall2.conf)|zInstall2.conf|配置文件 (*.conf)|*.conf|所有文件 (*.*)|*.*';
-    P := Trim(FEditConf.Text);
+    Dlg.Title := 'Select zInstall2.conf';
+    Dlg.Filter := 'Installer config (zInstall2.conf)|zInstall2.conf|Config files (*.conf)|*.conf|All files (*.*)|*.*';
+    P := Trim(Edit1.Text);
     if P <> '' then
     begin
       if FileExists(P) then
@@ -864,15 +861,12 @@ begin
     Exit;
   Dlg := TSelectDirectoryDialog.Create(Self);
   try
-    Dlg.Title := '选择安装目录';
-    P := Trim(FEditDest.Text);
-    if P <> '' then
-    begin
-      if DirectoryExists(P) then
-        Dlg.InitialDir := P;
-    end;
+    Dlg.Title := 'Select destination folder';
+    P := Trim(Edit2.Text);
+    if (P <> '') and DirectoryExists(P) then
+      Dlg.InitialDir := P;
     if Dlg.Execute then
-      FEditDest.Text := Dlg.FileName;
+      Edit2.Text := Dlg.FileName;
   finally
     Dlg.Free;
   end;

@@ -1,0 +1,203 @@
+object BuildLclForm: TBuildLclForm
+  Left = 351
+  Height = 700
+  Top = 250
+  Width = 1000
+  Caption = 'BuildLclForm'
+  ClientHeight = 700
+  ClientWidth = 1000
+  LCLVersion = '4.8.0.0'
+  object Panel1: TPanel
+    Left = 35
+    Height = 80
+    Top = 14
+    Width = 820
+    ClientHeight = 80
+    ClientWidth = 820
+    TabOrder = 0
+    object Label1: TLabel
+      Left = 20
+      Height = 17
+      Top = 5
+      Width = 105
+      Caption = 'ZInstaller2 Builder'
+    end
+    object Label2: TLabel
+      Left = 0
+      Height = 17
+      Top = 55
+      Width = 637
+      Caption = 'Purpose: configure source/output and build a ZDB2 installer package; fill fields, click Browse, then Start Build.'
+    end
+    object Label10: TLabel
+      Left = 670
+      Height = 17
+      Top = 60
+      Width = 39
+      Caption = 'Theme'
+    end
+  end
+  object Label3: TLabel
+    Left = 35
+    Height = 17
+    Top = 100
+    Width = 79
+    Caption = 'Source folder'
+  end
+  object Edit1: TEdit
+    Left = 35
+    Height = 25
+    Top = 120
+    Width = 550
+    TabOrder = 1
+    Text = 'Edit1'
+  end
+  object Button1: TButton
+    Left = 595
+    Height = 28
+    Top = 120
+    Width = 80
+    Caption = 'Browse...'
+    TabOrder = 2
+  end
+  object Label4: TLabel
+    Left = 35
+    Height = 17
+    Top = 154
+    Width = 79
+    Caption = 'Output folder'
+  end
+  object Edit2: TEdit
+    Left = 35
+    Height = 25
+    Top = 174
+    Width = 550
+    TabOrder = 3
+    Text = 'Edit2'
+  end
+  object Button2: TButton
+    Left = 595
+    Height = 28
+    Top = 174
+    Width = 80
+    Caption = 'Browse...'
+    TabOrder = 4
+  end
+  object Label5: TLabel
+    Left = 35
+    Height = 17
+    Top = 208
+    Width = 87
+    Caption = 'Software name'
+  end
+  object Label6: TLabel
+    Left = 255
+    Height = 17
+    Top = 208
+    Width = 73
+    Caption = 'Install folder'
+  end
+  object Edit3: TEdit
+    Left = 35
+    Height = 25
+    Top = 228
+    Width = 190
+    TabOrder = 5
+    Text = 'Edit3'
+  end
+  object Edit4: TEdit
+    Left = 255
+    Height = 25
+    Top = 228
+    Width = 300
+    TabOrder = 6
+    Text = 'Edit4'
+  end
+  object CheckBox1: TCheckBox
+    Left = 35
+    Height = 21
+    Top = 262
+    Width = 162
+    Caption = 'Encrypt package (.POX2)'
+    TabOrder = 7
+  end
+  object CheckBox2: TCheckBox
+    Left = 275
+    Height = 21
+    Top = 262
+    Width = 161
+    Caption = 'Copy installers to output'
+    TabOrder = 8
+  end
+  object Label7: TLabel
+    Left = 35
+    Height = 17
+    Top = 294
+    Width = 110
+    Caption = 'Package password'
+  end
+  object Edit5: TEdit
+    Left = 35
+    Height = 25
+    Top = 314
+    Width = 220
+    TabOrder = 9
+    Text = 'Edit5'
+  end
+  object Label8: TLabel
+    Left = 35
+    Height = 17
+    Top = 350
+    Width = 39
+    Caption = 'Ready.'
+  end
+  object Label9: TLabel
+    Left = 35
+    Height = 17
+    Top = 376
+    Width = 136
+    Caption = 'Build log (LIVE - UTF-8)'
+  end
+  object Memo1: TMemo
+    Left = 35
+    Height = 118
+    Top = 396
+    Width = 550
+    Lines.Strings = (
+      'Memo1'
+    )
+    TabOrder = 10
+  end
+  object ComboBox1: TComboBox
+    Left = 705
+    Height = 25
+    Top = 96
+    Width = 190
+    ItemHeight = 17
+    TabOrder = 11
+    Text = 'ComboBox1'
+  end
+  object Label11: TLabel
+    Left = 705
+    Height = 17
+    Top = 144
+    Width = 622
+    Caption = 'Click path: choose Source and Output folders, fill optional fields, select Theme, click Start Build, then Close.'
+  end
+  object Button3: TButton
+    Left = 705
+    Height = 42
+    Top = 444
+    Width = 130
+    Caption = 'Start Build'
+    TabOrder = 12
+  end
+  object Button4: TButton
+    Left = 855
+    Height = 42
+    Top = 444
+    Width = 120
+    Caption = 'Close'
+    TabOrder = 13
+  end
+end
