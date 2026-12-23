@@ -12,7 +12,15 @@ program zInstaller2FpcSelfTest;
 {$ENDIF}
 
 uses
-  Windows, SysUtils, Classes,
+  {$IFDEF UNIX}
+  cthreads,
+  {$ENDIF}
+  {$IFDEF MSWINDOWS}
+  Windows,
+  {$ELSE}
+  BaseUnix, Process,
+  {$ENDIF}
+  SysUtils, Classes,
   ZInstaller2.Core, ZInstaller2.Packager;
 
 type
@@ -67,7 +75,17 @@ begin
   end;
 end;
 
+function CurrentProcessId: LongInt;
+begin
+  {$IFDEF MSWINDOWS}
+  Result := LongInt(GetCurrentProcessId);
+  {$ELSE}
+  Result := LongInt(fpGetPid);
+  {$ENDIF}
+end;
+
 function RunProcessAndWait(const FileName, Params: string; out ExitCode: Cardinal): Boolean;
+{$IFDEF MSWINDOWS}
 var
   SI: TStartupInfoW;
   PI: TProcessInformation;
@@ -98,6 +116,30 @@ begin
     CloseHandle(PI.hProcess);
   end;
 end;
+{$ELSE}
+var
+  Pr: TProcess;
+begin
+  Result := False;
+  ExitCode := 0;
+  Pr := TProcess.Create(nil);
+  try
+    try
+      Pr.Executable := FileName;
+      if Params <> '' then
+        Pr.Parameters.Add(Params);
+      Pr.Options := [poWaitOnExit];
+      Pr.Execute;
+      ExitCode := Cardinal(Pr.ExitStatus);
+      Result := True;
+    except
+      Result := False;
+    end;
+  finally
+    Pr.Free;
+  end;
+end;
+{$ENDIF}
 
 procedure DeleteTree(const Dir: string);
 var
@@ -172,10 +214,12 @@ var
   Code: Cardinal;
   i: Integer;
 begin
+  {$IFDEF MSWINDOWS}
   SetMultiByteConversionCodePage(CP_UTF8);
   SetMultiByteRTLFileSystemCodePage(CP_UTF8);
+  {$ENDIF}
   Logger := TSelfTestLogger.Create;
-  Root := JoinP(GetTempDir, 'zinst2_fpctest_' + IntToStr(GetCurrentProcessId));
+  Root := JoinP(GetTempDir, 'zinst2_fpctest_' + IntToStr(CurrentProcessId));
   DeleteTree(Root);
   ForceDirectories(Root);
   Src := JoinP(Root, 'src');
@@ -228,7 +272,11 @@ begin
       Check(Res.FileCount = 3, 'plain install result files');
       Check(CompareInstalled(Src, InstPlain), 'plain installed files match source');
       Check(FileExists(JoinP(InstPlain, 'install.log')), 'plain install.log exists');
+      {$IFDEF MSWINDOWS}
       Check(FileExists(JoinP(InstPlain, 'uninstall.bat')), 'plain uninstall.bat exists');
+      {$ELSE}
+      Check(FileExists(JoinP(InstPlain, 'uninstall.sh')), 'plain uninstall.sh exists');
+      {$ENDIF}
     finally
       Engine.Free;
     end;
@@ -300,10 +348,14 @@ begin
     end;
 
     // 7. Run the generated uninstall script for the plain install.
+    {$IFDEF MSWINDOWS}
     CmdExe := GetEnvironmentVariable('ComSpec');
     if CmdExe = '' then
       CmdExe := 'cmd.exe';
     Ok := RunProcessAndWait(CmdExe, '/c "' + JoinP(InstPlain, 'uninstall.bat') + '"', Code);
+    {$ELSE}
+    Ok := RunProcessAndWait('/bin/sh', JoinP(InstPlain, 'uninstall.sh'), Code);
+    {$ENDIF}
     Check(Ok and (Code = 0), 'uninstall script exits successfully');
     Check(not FileExists(JoinP(InstPlain, 'readme.txt')), 'uninstall removes readme.txt');
     Check(not FileExists(JoinP(JoinP(InstPlain, 'docs'), '说明.txt')), 'uninstall removes Chinese-named file');

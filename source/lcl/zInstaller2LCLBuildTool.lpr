@@ -13,9 +13,7 @@ program zInstaller2LCLBuildTool;
 
 uses
   {$IFDEF UNIX}
-  {$IFDEF UseCThreads}
   cthreads,
-  {$ENDIF}
   {$ENDIF}
   Interfaces, Forms, SysUtils, ZInstaller2.Core, BuildTool.LCL.Main;
 

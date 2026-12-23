@@ -164,9 +164,15 @@ begin
   Result := True;
   Copied := 0;
   ToolDir := ExtractFileDir(ParamStr(0));
+  {$IFDEF MSWINDOWS}
   Names[0] := 'zInstaller2LCL.exe';
   Names[1] := 'zInstaller2FMX.exe';
   Names[2] := 'zInstaller2VCL.exe';
+  {$ELSE}
+  Names[0] := 'zInstaller2LCL';
+  Names[1] := 'zInstaller2FMX';
+  Names[2] := 'zInstaller2VCL';
+  {$ENDIF}
   for I := Low(Names) to High(Names) do
   begin
     if FileExists(JoinPath(ToolDir, Names[I])) then

@@ -13,9 +13,7 @@ program zInstaller2LCL;
 
 uses
   {$IFDEF UNIX}
-  {$IFDEF UseCThreads}
   cthreads,
-  {$ENDIF}
   {$ENDIF}
   Interfaces, Forms, SysUtils, ZInstaller2.Core, Installer.LCL.Main;
 

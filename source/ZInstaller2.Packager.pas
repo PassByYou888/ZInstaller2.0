@@ -83,8 +83,12 @@ begin
   N := ExtractFileName(FileName);
   Ext := LowerCase(ExtractFileExt(N));
   Result := SameText(N, 'zInstall2.conf') or SameText(N, 'install.log') or
-    SameText(N, 'uninstall.bat') or SameText(N, 'zInstaller2FMX.exe') or
-    SameText(N, 'zInstaller2VCL.exe') or SameText(N, 'zInstaller2BuildTool.exe') or
+    SameText(N, 'uninstall.bat') or SameText(N, 'uninstall.sh') or
+    SameText(N, 'zInstaller2FMX.exe') or SameText(N, 'zInstaller2FMX') or
+    SameText(N, 'zInstaller2VCL.exe') or SameText(N, 'zInstaller2VCL') or
+    SameText(N, 'zInstaller2BuildTool.exe') or SameText(N, 'zInstaller2BuildTool') or
+    SameText(N, 'zInstaller2LCL.exe') or SameText(N, 'zInstaller2LCL') or
+    SameText(N, 'zInstaller2LCLBuildTool.exe') or SameText(N, 'zInstaller2LCLBuildTool') or
     SameText(Ext, '.ox2') or SameText(Ext, '.pox2');
 end;
 

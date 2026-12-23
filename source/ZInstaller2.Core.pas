@@ -219,6 +219,14 @@ begin
   Result := (Length(P) >= 2) and (P[2] = ':');
 end;
 
+function NormalizePath(const S: string): string;
+begin
+  Result := StringReplace(S, '/', PathDelim, [rfReplaceAll]);
+  {$IFDEF UNIX}
+  Result := StringReplace(Result, '\', PathDelim, [rfReplaceAll]);
+  {$ENDIF}
+end;
+
 function JoinPath(const A, B: string): string;
 var
   LeftPart, RightPart: string;
@@ -240,7 +248,7 @@ var
   Text: string;
 begin
   Text := Trim(ExpandEnvVars(PathText));
-  Text := StringReplace(Text, '/', '\', [rfReplaceAll]);
+  Text := NormalizePath(Text);
   if Text = '' then
     Result := ''
   else if IsAbsolutePath(Text) then
@@ -256,10 +264,10 @@ var
   i: Integer;
 begin
   Clean := '';
-  S := Trim(StringReplace(Sub, '/', '\', [rfReplaceAll]));
-  while (Length(S) > 0) and (S[1] = '\') do
+  S := Trim(NormalizePath(Sub));
+  while (Length(S) > 0) and (S[1] = PathDelim) do
     Delete(S, 1, 1);
-  while (Length(S) > 0) and (S[Length(S)] = '\') do
+  while (Length(S) > 0) and (S[Length(S)] = PathDelim) do
     Delete(S, Length(S), 1);
   if (S = '') or (S = '.') then
     Exit(True);
@@ -269,7 +277,7 @@ begin
   while i <= Length(S) do
   begin
     Part := '';
-    while (i <= Length(S)) and (S[i] <> '\') do
+    while (i <= Length(S)) and (S[i] <> PathDelim) do
     begin
       Part := Part + S[i];
       Inc(i);
@@ -281,7 +289,7 @@ begin
     if Clean = '' then
       Clean := Part
     else
-      Clean := Clean + '\' + Part;
+      Clean := Clean + PathDelim + Part;
     Inc(i);
   end;
   Result := True;
@@ -300,7 +308,22 @@ var
 begin
   FS := TFileStream.Create(FileName, fmCreate);
   try
+    {$IFDEF FPC}
+    // In FPC mode a string is a byte string. Text tagged as UTF-8 already holds
+    // the exact bytes to write; calling UTF8Encode again would double-encode it
+    // on Unix when the RTL system codepage is UTF-8 (for example in a console
+    // self-test that does not initialise LCL).
+    if StringCodePage(Text) = CP_UTF8 then
+    begin
+      SetLength(U, Length(Text));
+      if Length(Text) > 0 then
+        Move(PAnsiChar(Text)^, PAnsiChar(U)^, Length(Text));
+    end
+    else
+      U := UTF8Encode(Text);
+    {$ELSE}
     U := UTF8Encode(Text);
+    {$ENDIF}
     if Length(U) > 0 then
     begin
       SetLength(Buf, Length(U));
@@ -647,7 +670,11 @@ begin
           Exit;
         end;
         Res.LogPath := JoinPath(DestDirectory, 'install.log');
+        {$IFDEF MSWINDOWS}
         Res.UninstallPath := JoinPath(DestDirectory, 'uninstall.bat');
+        {$ELSE}
+        Res.UninstallPath := JoinPath(DestDirectory, 'uninstall.sh');
+        {$ENDIF}
         Log(Format('软件：%s', [Plan.Software]));
         Log(Format('安装目录：%s', [DestDirectory]));
         Log(Format('安装包数量：%d', [Plan.PackageCount]));
@@ -745,6 +772,7 @@ begin
 
         if FWriteUninstall then
         begin
+          {$IFDEF MSWINDOWS}
           BatchLines.Add('@echo off');
           BatchLines.Add('chcp 65001 >nul');
           BatchLines.Add('echo Uninstalling ' + Plan.Software + ' ...');
@@ -767,6 +795,28 @@ begin
           for I := 0 to BatchLines.Count - 1 do
             BatchText := BatchText + BatchLines[I] + #13#10;
           WriteUTF8NoBOM(Res.UninstallPath, BatchText);
+          {$ELSE}
+          BatchLines.Add('#!/bin/sh');
+          BatchLines.Add('echo "Uninstalling ' + StringReplace(Plan.Software, '"', '\"', [rfReplaceAll]) + ' ..."');
+          for I := 0 to InstalledFiles.Count - 1 do
+            BatchLines.Add(Format('rm -f -- "%s"', [StringReplace(InstalledFiles[I], '"', '\"', [rfReplaceAll])]));
+          for I := 0 to InstalledFiles.Count - 1 do
+          begin
+            Line := ExtractFileDir(InstalledFiles[I]);
+            if (Line <> '') and (not StringListContainsExact(DirList, Line)) then
+              DirList.Add(Line);
+          end;
+          SortStringListSimple(DirList);
+          for I := DirList.Count - 1 downto 0 do
+            BatchLines.Add(Format('rmdir -- "%s" 2>/dev/null || true', [StringReplace(DirList[I], '"', '\"', [rfReplaceAll])]));
+          BatchLines.Add(Format('rm -f -- "%s"', [StringReplace(Res.LogPath, '"', '\"', [rfReplaceAll])]));
+          BatchLines.Add('echo "Uninstall finished."');
+          BatchLines.Add('rm -f -- "$0"');
+          BatchText := '';
+          for I := 0 to BatchLines.Count - 1 do
+            BatchText := BatchText + BatchLines[I] + #10;
+          WriteUTF8NoBOM(Res.UninstallPath, BatchText);
+          {$ENDIF}
         end;
 
         // The uninstall script and install.log are generated after the file list is recorded.
@@ -878,4 +928,12 @@ begin
     Log.Free;
   end;
 end;
-end.
+initialization
+  {$IFDEF UNIX}
+  // Console programs (for example the FPC self-test) do not load LCL, so the
+  // default codepage is not UTF-8. Align RTL conversions with the UTF-8 Linux
+  // file system before paths or configuration text pass through AnsiString.
+  SetMultiByteConversionCodePage(CP_UTF8);
+  SetMultiByteRTLFileSystemCodePage(CP_UTF8);
+  {$ENDIF}
+  end.
