@@ -1,5 +1,8 @@
 # ZInstaller2.0
 
+> **Z 系开源项目导航**：本项目属于 Z 系开源生态。项目入口 [zpascal.net/capability/zinstaller.html](https://zpascal.net/capability/zinstaller.html) · 能力与下载总览 [zpascal.net](https://zpascal.net/) · 桌面工作台 [Z-Studio](https://zpascal.net/zstudio.html) · 开源主页 [GitHub @PassByYou888](https://github.com/PassByYou888) · 问题反馈 [Issues](https://github.com/PassByYou888/ZInstaller2.0/issues)
+
+
 > **开发理念：以人类为中心，借助 AI 的力量。** 老张的所有项目都坚持这一原则：离开 AI 之后，人类仍然可以胜任并接手现有的开发。AI 只是加速开发的力量，不是接手项目的门槛。
 
 ZInstaller2.0 是基于现代 **ZDB2.0** 块存储引擎重新设计的大数据安装程序与打包工具链。它把待安装目录按一级子目录拆成多个 ZDB2 数据包，生成 `zInstall2.conf`，再由 Delphi FMX、Delphi VCL 或 Lazarus + FPC 原生 LCL 安装器按需展开到目标目录；适合分发大量文件、超大体积目录和需要离线加密分发的软件包。
