@@ -1,5 +1,9 @@
 # ZInstaller2.0
 
+> **Z-series open-source navigation**: this project is part of the Z-series open-source ecosystem. Project entry [zpascal.net/capability/zinstaller.html](https://zpascal.net/capability/zinstaller.html) · Capability and download overview [zpascal.net](https://zpascal.net/) · Desktop workbench [Z-Studio](https://zpascal.net/zstudio.html) · GitHub [@PassByYou888](https://github.com/PassByYou888) · Feedback [Issues](https://github.com/PassByYou888/ZInstaller2.0/issues)
+
+> Chinese version: [README.md](README.md) | English version: [README_en.md](README_en.md)
+
 > **Development philosophy: human-centered, accelerated by AI.** All projects by Lao Zhang follow this principle: without AI, a human can still take over and continue the work. AI is an accelerator, not a prerequisite.
 
 ZInstaller2.0 is a modern large-scale installer toolkit rebuilt on the **ZDB2.0** block-storage engine. It splits a software directory into one ZDB2 package per top-level subdirectory, writes `zInstall2.conf`, and uses a Delphi FMX, Delphi VCL, or Lazarus + FPC native LCL installer to unpack the packages into the destination directory. It is designed for distributing software trees with many files, very large directories, and offline encrypted packages.
